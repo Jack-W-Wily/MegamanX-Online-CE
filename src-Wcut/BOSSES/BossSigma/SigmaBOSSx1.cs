@@ -32,6 +32,8 @@ public class BossSigmaX1 : BaseSigma {
 		ballWeapon = new SigmaBallWeapon();
 		ShouldExplode = true;
 		charId = CharIds.Sigma;
+		spriteFrameToSounds["sigma_run/2"] = "sigmawalk";
+		spriteFrameToSounds["sigma_run/7"] = "sigmawalk";
 		spriteFrameToSounds["sigma1alt_run/2"] = "sigmawalk";
 		spriteFrameToSounds["sigma1alt_run/7"] = "sigmawalk";
 	}
@@ -44,6 +46,11 @@ public class BossSigmaX1 : BaseSigma {
 
 
 
+	public bool phase2;
+
+	
+
+
 	public override int getMaxHealth() {
 		if (Options.main.Difficulty == 2) {
 		return MathInt.Ceiling(Player.getModifiedHealth(62) * Player.getHpMod());
@@ -54,7 +61,7 @@ public class BossSigmaX1 : BaseSigma {
 		return MathInt.Ceiling(Player.getModifiedHealth(42) * Player.getHpMod());
 	}
 
-
+	public bool decloaked;
 
 	public float maverickHomingAttackCD;
 	
@@ -63,6 +70,18 @@ public class BossSigmaX1 : BaseSigma {
 	
 		Helpers.decrementTime(ref maverickHomingAttackCD);
 
+
+
+		if (bonusHealth == 0 && !decloaked && charState is not WarpIn && charState is not WarpOut && charState is not WarpIdle) {
+			decloaked = true;
+				var cloakAnim = new Anim(
+					getFirstPOI() ?? getCenterPos(),
+					"sigma1alt_cloak", xDir, player.getNextActorNetId(), true
+				);
+				cloakAnim.vel = new Point(-25 * xDir, -10);
+				cloakAnim.blink = true;
+				cloakAnim.setzIndex(zIndex - 1);
+		}
 		// Supers
 
 		if (!isInDamageSprite()) {
@@ -91,41 +110,28 @@ public class BossSigmaX1 : BaseSigma {
 		foreach (var maverick in player.mavericks) {
 			
 
-	
-			if (maverickHomingAttackCD == 0 && player.input.isR2Pressed(player) 
-			&& player.weapon is SigmaMenuWeapon
-
-
+			
+			if (maverickHomingAttackCD == 0
 			
 			&& player.mavericks.Count > 0 && !maverick.isAttacking() ) {
 				MaverickState mState;
-				if (player.input.isHeld(Control.Up, player)) {
-					mState = maverick.strikerStates()[2];
-					maverick.changeState(mState, true);
-				} else if (player.input.isHeld(Control.Down, player)) {
-					mState = maverick.strikerStates()[1];
-					maverick.changeState(mState, true);
-				} else {
-					mState = maverick.strikerStates()[0];
-					maverick.changeState(mState, true);
-					
-				}
-				foreach (var otherPlayer in Global.level.players) {
-					if (otherPlayer.character == null) continue;
-					if (otherPlayer == player) continue;
-					if (otherPlayer == parasiteDamager?.owner) continue;
-					if (otherPlayer.character.isInvulnerable()) continue;
-					if (Global.level.gameMode.isTeamMode && otherPlayer.alliance != player.alliance) continue;
-					if (otherPlayer.character.getCenterPos().distanceTo(getCenterPos()) > ParasiticBomb.carryRange) continue;
-					Character target = otherPlayer.character;
-					if (target.pos.x < 0) {
-						maverick.xDir = -1;
-					} else if (target.pos.x > 0) {
+				if (charState is SigmaElectricBallStateX1) {
+					mState = new ArmoredARollEnterStateV();
+						maverick.changeState(mState, true);
+				} else{
+					 if (Helpers.randomRange(0,2) == 2) {
+						mState = maverick.strikerStates()[2];
+						maverick.changeState(mState, true);
+					} else if (Helpers.randomRange(0,2) == 1) {
+						mState = maverick.strikerStates()[1];
+						maverick.changeState(mState, true);
+					} else {
+						mState = maverick.strikerStates()[0];
+						maverick.changeState(mState, true);
 						
-						maverick.xDir = 1;
 					}
-					break;
 				}
+				maverickHomingAttackCD = 2f;
 
 			}
 		}
@@ -186,9 +192,7 @@ public class BossSigmaX1 : BaseSigma {
 			}
 		}
 
-		if (health < 4 && bonusHealth == 0 && charState is not WarpIn and not WarpIdle and not WarpDodge) {
-			player.reviveSigma(0,pos);
-		}
+		
 
 		chargeLogic(shoot);
 	}
@@ -533,7 +537,7 @@ public class BossSigmaX1 : BaseSigma {
 	}
 
 	public override string getSprite(string spriteName) {
-		if (bonusHealth > 0 && Global.sprites.ContainsKey("sigma_" + spriteName)) {
+		if (bonusHealth > 0 && Global.sprites.ContainsKey("sigma_" + spriteName) || charState is WarpIn) {
 			return "sigma_" + spriteName;
 		}
 		return "sigma1alt_" + spriteName;
@@ -587,7 +591,7 @@ public class BossSigmaX1 : BaseSigma {
 			"sigma1alt_wall_dash" => MeleeIds.DashSlash,
 			"sigma1alt_block" => MeleeIds.Guard,
 			"sigma1alt_block_auto" => MeleeIds.AutoGuard,
-			"sigma1alt_attack" => MeleeIds.StandingSlash,
+			"sigma1alt_attack" => MeleeIds.DashSlash,
 			"sigma1alt_ladder_attack" or "sigma1alt_wall_slide_attack"=> MeleeIds.GenericSlash,
 			"sigma1alt_attack_crouch" => MeleeIds.KiriOrochi,
 			"sigma1alt_grab_start" => MeleeIds.Grab,
@@ -854,7 +858,26 @@ public class BossSigmaX1 : BaseSigma {
 			player.superAmmo = player.superMaxAmmo;
 		}
 
+		if (charState is WarpIdle) {
+			aiAttackCooldown = 600;
+			iframesTime = 600;
+		}
 
+		if (charState is Dash) {
+			changeState(new SigmaBossDash(), true);
+		}
+
+		if (charState is WallSlide or LadderClimb && target != null && !isInvulnerableAttack() && !player.isDead) {
+			if (charState is WallSlide) {
+						xDir = -xDir;
+			}
+					if (pos.y < target?.pos.y ) {
+							changeState(new SigmaWallDashStateWC(1, true), true);
+					} else {
+						changeState(new SigmaWallDashStateWC(-1, true), true);
+					}
+
+	}
 
 		if (!charState.isGrabbedState && !player.isDead && !isInvulnerableAttack()
 					&& aiAttackCooldown <= 0 && charState.attackCtrl ) {
@@ -885,15 +908,15 @@ public class BossSigmaX1 : BaseSigma {
 						changeState(new VileTeleport(Global.level.mainPlayer.character.pos), true);
 						break;
 					case 6 when isFacingTarget:
-						changeState(new SigmaElectricBallState());
+						changeState(new SigmaElectricBallStateX1());
 						break;
 					case 7 when isFacingTarget:
 						if (bonusHealth < 40 && Options.main.Difficulty == 2){
-						changeState(new WSpongeLightningStateClaudioXtreme());
+						changeState(new SigmaDestrucionRayStateXtreme());
 						} else if (bonusHealth < 28 && Options.main.Difficulty == 1){
-						changeState(new WSpongeLightningStateClaudioXtreme());
+						changeState(new SigmaDestrucionRayStateXtreme());
 						} else if (bonusHealth < 18 && Options.main.Difficulty == 0) {
-							changeState(new WSpongeLightningStateClaudio());
+							changeState(new SigmaDestrucionRayState());
 						}
 						break;
 				}
@@ -950,10 +973,65 @@ public class BossSigmaX1 : BaseSigma {
 						break;
 					case 5 when isFacingTarget :
 						changeState(new ZainParryShinStartState(), true);
-						addHealth(10);
 						break;
 					case 6 when isFacingTarget :
-						changeState(new ZainParryShinStartState(), true);
+						changeState(new Taunt(), true);
+
+					var character = this;
+					var maverick = this;
+					Point poi = maverick.getFirstPOIOrDefault();
+						var spawnPos = poi.addxy(-50 * maverick.xDir, -120);
+						
+						Global.level.delayedActions.Add(new DelayedAction(() => {
+							var closestTarget = Global.level.getClosestTarget(poi, player.alliance, true, aMaxDist: 450);
+							if (closestTarget != null) spawnPos.x = closestTarget.pos.x;
+							character.playSound("overdriveoShoot2", sendRpc: true);
+							new SigmaDestructionRayProj2(
+								spawnPos, 1, 0, character, player,
+								player.getNextActorNetId(), rpc: true
+							);
+						
+							}, 1f));
+						Global.level.delayedActions.Add(new DelayedAction(() => {
+							var closestTarget = Global.level.getClosestTarget(poi, player.alliance, true, aMaxDist: 450);
+							if (closestTarget != null) spawnPos.x = closestTarget.pos.x;
+							character.playSound("overdriveoShoot2", sendRpc: true);
+							new SigmaDestructionRayProj2(
+								spawnPos, 1, 0, character, player,
+								player.getNextActorNetId(), rpc: true
+							);
+						
+							}, 1.5f));
+						Global.level.delayedActions.Add(new DelayedAction(() => {
+							character.playSound("overdriveoShoot2", sendRpc: true);
+							var closestTarget = Global.level.getClosestTarget(poi, player.alliance, true, aMaxDist: 450);
+						if (closestTarget != null) spawnPos.x = closestTarget.pos.x;
+							new SigmaDestructionRayProj2(
+								spawnPos, 1, 0, character, player,
+								player.getNextActorNetId(), rpc: true
+							);
+						
+							}, 1.8f));
+						Global.level.delayedActions.Add(new DelayedAction(() => {
+							character.playSound("overdriveoShoot2", sendRpc: true);
+							var closestTarget = Global.level.getClosestTarget(poi, player.alliance, true, aMaxDist: 450);
+							if (closestTarget != null) spawnPos.x = closestTarget.pos.x;
+							new SigmaDestructionRayProj2(
+								spawnPos, 1, 0, character, player,
+								player.getNextActorNetId(), rpc: true
+							);
+			
+				}, 2.3f));
+				Global.level.delayedActions.Add(new DelayedAction(() => {
+							character.playSound("overdriveoShoot2", sendRpc: true);
+							var closestTarget = Global.level.getClosestTarget(poi, player.alliance, true, aMaxDist: 450);
+							if (closestTarget != null) spawnPos.x = closestTarget.pos.x;
+							new SigmaDestructionRayProj2(
+								spawnPos, 1, 0, character, player,
+								player.getNextActorNetId(), rpc: true
+							);
+			
+				}, 2.6f));
 		
 						break;
 					case 7 when isFacingTarget :

@@ -775,6 +775,9 @@ public partial class RPCCreateProj : RPC {
 			case (int)ProjIds.DynamoCross:
 				proj = new DynamoCrossProj(new ShotgunIce(), pos, xDir, player, netProjByte);
 				break;
+			case (int)ProjIds.EnemyWheeler:
+				proj = new EnemyWheeler(new XBuster(), pos, xDir, player, netProjByte);
+				break;
 			case (int)ProjIds.DarkHoldD:
 				proj = new DarkHoldDProj(new DarkHoldWeapon(), pos, xDir, player, netProjByte);
 				break;

@@ -2,14 +2,16 @@
 
 public enum PickupType {
 	Health,
-	Ammo
+	Ammo,
+	Key
 }
 
 public enum PickupTypeRpc {
 	LargeHealth,
 	SmallHealth,
 	LargeAmmo,
-	SmallAmmo
+	SmallAmmo,
+	Key,
 }
 
 public class Pickup : Actor {
@@ -43,6 +45,14 @@ public class Pickup : Actor {
 
 		if (other.gameObject is Character chr) {
 			if (!chr.ownedByLocalPlayer) return;
+
+
+			if (pickupType == PickupType.Key) {
+				chr.player.addKey();
+				chr.playSound("hearthX1");
+				destroySelf(doRpcEvenIfNotOwned: true);
+			}
+
 
 			if (pickupType == PickupType.Health) {
 				if (chr.health >= chr.maxHealth && !chr.player.hasSubtankCapacity()) return;
@@ -119,6 +129,23 @@ public class LargeHealthPickup : Pickup {
 	) {
 		healAmount = Global.level?.server?.customMatchSettings?.largeHealthPickup ?? 8;
 		pickupType = PickupType.Health;
+	}
+}
+
+
+
+
+
+public class KeyPickup : Pickup {
+	public KeyPickup(
+		Player owner, Point pos, ushort? netId,
+		bool ownedByLocalPlayer, bool sendRpc = false
+	) : base(
+		owner, pos, "pickup_key", netId, ownedByLocalPlayer,
+		NetActorCreateId.Key, sendRpc: sendRpc
+	) {
+		healAmount = Global.level?.server?.customMatchSettings?.largeHealthPickup ?? 8;
+		pickupType = PickupType.Key;
 	}
 }
 

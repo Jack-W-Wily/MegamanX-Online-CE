@@ -102,12 +102,16 @@ public class Velguarder : Maverick {
 	public enum MeleeIds {
 		None = -1,
 		Pounce,
+
+		DashPunch
 	}
 
 	// This can run on both owners and non-owners. So data used must be in sync.
 	public override int getHitboxMeleeId(Collider hitbox) {
 		return (int)(sprite.name switch {
+			
 			"velg_pounce" => MeleeIds.Pounce,
+			"velg_roll" => MeleeIds.DashPunch,
 			_ => MeleeIds.None
 		});
 	}
@@ -118,6 +122,10 @@ public class Velguarder : Maverick {
 			MeleeIds.Pounce => new GenericMeleeProj(
 				meleeWeapon, pos, ProjIds.VelGMelee, player,
 				3, Global.defFlinch, addToLevel: addToLevel
+			),
+			MeleeIds.DashPunch => new GenericMeleeProj(
+				meleeWeapon, pos, ProjIds.BurensenEND, player,
+				3, 0, addToLevel: addToLevel , hitSound : "kofhtsnd_knock1"
 			),
 			_ => null
 		};
@@ -218,6 +226,9 @@ public class VelGIceProj : Projectile {
 #endregion
 
 #region states
+
+
+
 public class VelguarderMState : MaverickState {
 	public Velguarder velguader = null!;
 
@@ -261,6 +272,12 @@ public class VelGShootFireState : MaverickState {
 		}
 	}
 }
+
+
+
+
+
+
 
 
 public class VelGShootFireStateKai : CharState {
@@ -336,14 +353,14 @@ public class VelGShootIceStateKai : CharState {
 }
 
 
-public class VelGShootIceState : VelguarderMState {
+public class VelGShootIceState : MaverickState {
 	bool shot;
 	int index = 0;
 	public VelGShootIceState() : base("shoot") {
 	}
 	public override void update() {
 		base.update();
-		if (velguader == null) return;
+		var velguader = maverick;
 
 		maverick.turnToInput(input, player);
 
@@ -367,6 +384,7 @@ public class VelGShootIceState : VelguarderMState {
 		}
 	}
 	public void Proj(int type) {
+		var velguader = maverick;
 		var poi = velguader.getFirstPOIOrDefault();
 		new VelGIceProj(
 			poi, maverick.xDir, type, velguader, 
@@ -431,6 +449,170 @@ public class VelGPounceState : MaverickState {
 		base.onExit(newState);
 	}
 }
+
+
+
+
+
+
+public class ArmoredARollEnterStateV : MaverickState {
+	public ArmoredARollEnterStateV() : base("taunt") {
+	}
+
+	public override void onEnter(MaverickState oldState) {
+		base.onEnter(oldState);
+		maverick.vel.y = 0;
+		maverick.frameSpeed = 0;
+	}
+
+	public override void update() {
+		base.update();
+		if (player == null) return;
+
+		maverick.stopCeiling();
+
+		if (maverick.isAnimOver() || stateTime > 2f) {
+			maverick.changeState(new ArmoredARollStateV());
+		}
+	}
+}
+
+public class ArmoredARollStateV : MaverickState {
+	public Point rollDir;
+	const float rollSpeed = 300;
+	public int bounceCount;
+	float rollDirTime;
+	const float jumpPower = 350;
+	float jumpHeldTime;
+
+	public ArmoredARollStateV() : base("roll") {
+		aiAttackCtrl = true;
+	}
+
+	public override void update() {
+		base.update();
+		if (player == null) return;
+
+		if (input.isPressed(Control.Dash, player)) {
+			maverick.changeState(new ArmoredARollExitStateV());
+			return;
+		}
+
+		if (input.isPressed(Control.Jump, player) && maverick.grounded) {
+			jumpHeldTime = Global.spf;
+			maverick.vel.y = -250;
+		}
+
+		if (jumpHeldTime > 0) {
+			if (!input.isHeld(Control.Jump, player)) {
+				jumpHeldTime = 0;
+			} else {
+				jumpHeldTime += Global.spf;
+				maverick.vel.y = -250;
+				if (jumpHeldTime > 0.25f) {
+					jumpHeldTime = 0;
+				}
+			}
+		}
+
+		Point moveAmount = rollDir.times(rollSpeed * Global.spf);
+		float moveY = moveAmount.y + (maverick.vel.y * Global.spf);
+		CollideData? hit = Global.level.checkTerrainCollisionOnce(maverick, moveAmount.x, moveY - 2, autoVel: true);
+		Point? newRollDir = null;
+		bool stopBouncing = false;
+		if (hit != null) {
+			Point normal = hit.getNormalSafe();
+
+			var ceilingHit = Global.level.checkTerrainCollisionOnce(maverick, 0, moveY, autoVel: true);
+			if (ceilingHit != null) {
+				normal = new Point(0, 1);
+			}
+
+			if (!normal.isAngled()) {
+				// Sideways wall
+				if (normal.x != 0) {
+					maverick.xDir *= -1;
+					newRollDir = new Point(maverick.xDir, 0).normalize();
+					// maverick.vel.y = 0;
+					if (input.isHeld(Control.Jump, player) && maverick.vel.y <= 0) {
+						jumpHeldTime = Global.spf;
+						maverick.vel.y = -250;
+					}
+				} else {
+					newRollDir = new Point(maverick.xDir, 0).normalize();
+					// Bottom wall
+					if (normal.y < 0 && bounceCount > 8) {
+						stopBouncing = true;
+					}
+					// Top wall
+					if (normal.y > 0) {
+						jumpHeldTime = 0;
+						maverick.vel.y = 0;
+					}
+				}
+			}
+		}
+
+		if (newRollDir != null) {
+			bounceCount++;
+			rollDirTime = 0;
+			rollDir = newRollDir.Value;
+			maverick.playSound("armoredaCrash", sendRpc: true);
+			maverick.shakeCamera(sendRpc: true);
+		} else {
+			maverick.move(moveAmount, false);
+			rollDirTime += Global.spf;
+		}
+
+		if (stopBouncing ||  bounceCount > 1 ||
+			maverick.ammo <= 0 ||
+			maverick.controlMode is MaverickModeId.Summoner or MaverickModeId.Striker && stateTime > 0.8f
+		) {
+			maverick.changeState(new ArmoredARollExitStateV());
+		}
+	}
+
+	public override void onEnter(MaverickState oldState) {
+		base.onEnter(oldState);
+		rollDir = new Point(maverick.xDir, 0);
+	}
+
+	public override void onExit(MaverickState newState) {
+		base.onExit(newState);
+	}
+}
+
+public class ArmoredARollExitStateV : MaverickState {
+	public ArmoredARollExitStateV() : base("roll_exit") {
+		aiAttackCtrl = true;
+	}
+
+	public override void onEnter(MaverickState oldState) {
+		base.onEnter(oldState);
+		maverick.vel.y = -ArmoredArmadillo.rollTransJumpPower;
+		maverick.frameSpeed = 0;
+	}
+
+	public override void onExit(MaverickState newState) {
+		base.onExit(newState);
+	}
+
+	public override void update() {
+		base.update();
+		if (player == null) return;
+
+		maverick.stopCeiling();
+		if (maverick.vel.y > 0) {
+			maverick.frameSpeed = 1;
+		}
+		if (maverick.grounded) {
+			maverick.changeState(new MIdle());
+		}
+	}
+}
+
+
+
 
 public class VelGDeathAnim : Anim {
 	Player player;

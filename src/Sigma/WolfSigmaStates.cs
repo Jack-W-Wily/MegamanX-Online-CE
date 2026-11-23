@@ -698,7 +698,7 @@ public class WolfSigmaBeam : Projectile {
 		if (type == 0) {
 			projId = (int)ProjIds.SigmaHandElecBeam;
 			frameCount = 2;
-		} else {
+		} else if (type == 1) {
 			projId = (int)ProjIds.WSpongeLightning;
 			frameCount = 4;
 			fadeSprite = "wsponge_thunder_fade";
@@ -706,7 +706,7 @@ public class WolfSigmaBeam : Projectile {
 			fadeOnAutoDestroy = true;
 			damager.damage = 8;
 			damager.hitCooldown = 9;
-		}
+		}	
 
 		if (type == 0) maxTime = 0.5f;
 		else if (type == 1) maxDistance = 100;

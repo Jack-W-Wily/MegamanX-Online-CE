@@ -13,9 +13,11 @@ using SFML.Graphics;
 // To make sure most things work without you having errors when you want to use Math for example
 
 namespace MMXOnline;
+//olá -RMS
+//Saudações - Jakkus
+//Minhas saudações - Kazen
 
-
-public class BossMammoth : Character {
+public class BossClaudio : Character {
 
 	
 
@@ -25,17 +27,13 @@ public class BossMammoth : Character {
 
 	public bool canSpecialCancel = false;
 
-	
-	public Weapon uppercutWeapon;
-	public Sprite antler;
-	public Sprite antlerDown;
-	public Sprite antlerSide;
-	public BossMammoth(
-		Player player, float x, float y, int xDir,
-		bool isVisible, ushort? netId, bool ownedByLocalPlayer,
-		bool isWarpIn = true
+
+	public BossClaudio(
+		Player player, float x, float y, int xDir, bool isVisible,
+		ushort? netId, bool ownedByLocalPlayer, bool isWarpIn = false,
+		bool isRevive = true, int? heartTanks = null, bool isATrans = false
 		) : base( // Make sure it looks exactly like this
-		player, x, y, xDir, isVisible, netId, ownedByLocalPlayer, isWarpIn) {
+		player, x, y, xDir, isVisible, netId, ownedByLocalPlayer, isWarpIn, heartTanks, isATrans) {
 
 
 		charId = CharIds.BossClaudio;
@@ -43,23 +41,24 @@ public class BossMammoth : Character {
 
 
 		if (charState is WarpIn) player.superAmmo = 0;
-		uppercutWeapon = new Weapon(WeaponIds.FStagGeneric, 144, new Damager(player, 0, 0, 0));
-	
-		spriteFrameToSounds["flamem_warp_in/2"] = "flamemOilBurn";
-		spriteFrameToSounds["flamem_antiair/2"] = "Rooster - Lowkick2";
-		spriteFrameToSounds["fstag_run/6"] = "run";
+
+		spriteFrameToSounds["claudio_jump_start/2"] = "zerosaberx3";
+
+		spriteFrameToSounds["claudio_trippleslash/1"] = "saber1";
+		spriteFrameToSounds["claudio_trippleslash/8"] = "saber2";
+		spriteFrameToSounds["claudio_trippleslash/17"] = "saber3";
+
+
+		spriteFrameToSounds["claudio_air_raid/1"] = "saber1";
+		spriteFrameToSounds["claudio_air_raid/8"] = "saber2";
+		spriteFrameToSounds["claudio_air_raid/17"] = "saber3";
+		spriteFrameToSounds["claudio_air_raid/27"] = "saber2";
+		spriteFrameToSounds["claudio_air_raid/33"] = "saber3";
+		spriteFrameToSounds["claudio_air_raid/36"] = "saber2";
 		isWCUTBoss = true;
 	}
 
-	public override int getMaxHealth() {
-		if (Options.main.Difficulty == 2) {
-		return MathInt.Ceiling(Player.getModifiedHealth(52) * Player.getHpMod());
-		} 
-		if (Options.main.Difficulty == 1) {
-		return MathInt.Ceiling(Player.getModifiedHealth(42) * Player.getHpMod());
-		} 
-		return MathInt.Ceiling(Player.getModifiedHealth(32) * Player.getHpMod());
-	}
+
 
 	// NormalCTRL: is for you to add moves that your new Character that he can do while
 	// He isn't Softlocked in a motion be it an attack or a Damage State
@@ -74,8 +73,7 @@ public class BossMammoth : Character {
 		return base.normalCtrl();
 	}
 
-	public override CharState getJumpState() => new BossJumpStart();
-	
+
 	// AttackCtrl: is for you to add moves to your character that he can only perform
 	// While the attackCtrl flag is active in a charstate and is conventionally where you add attacks
 	public override bool attackCtrl() {
@@ -87,43 +85,23 @@ public class BossMammoth : Character {
 	}
 
 
-	public override Collider getBlockCollider() {
-		Rect rect = Rect.createFromWH(0, 0, 18, 40);
-		return new Collider(rect.getPoints(), false, this, false, false, HitboxFlag.Hurtbox, new Point(0, 0));
+	public override int getMaxHealth() {
+		if (Options.main.Difficulty == 2) {
+		return MathInt.Ceiling(Player.getModifiedHealth(52) * Player.getHpMod());
+		} 
+		if (Options.main.Difficulty == 1) {
+		return MathInt.Ceiling(Player.getModifiedHealth(42) * Player.getHpMod());
+		} 
+		return MathInt.Ceiling(Player.getModifiedHealth(32) * Player.getHpMod());
 	}
-	
 
-	public bool phase1Theme;
-
-	public bool phase2Theme;
-	public bool phase3Theme;
-
+	public override CharState getJumpState() => new BossJumpStart();
 	public override void update() {
 		base.update();
-		
-		if (!isWarpIn() && charState is not WarpIdle  ){
-		if (bonusHealth > 0) {
-		if (charState is Dash) {
-					changeState(new BossJumpStart(), true);
-				}		
-			} else {
-				if (health > 10 && !phase1Theme){
-					phase1Theme = true;
-				Global.level.startDesperationTheme1();
-				//addMusicSource("Xvs8Generals_BossX1", getCenterPos(), true);
-				} 
-				if (health < 10 && !phase2Theme){
-					phase2Theme = true;
-					iframesTime = 600;
-				Global.level.startDesperationTheme2();
-				//addMusicSource("Xvs8Generals_RAGEMODE", getCenterPos(), true);
-				}
-		}
+		if (charState is Dash or AirDash && player.health < 10) {
+			charState.specialId = SpecialStateIds.AxlRoll;
 		}
 	
-		Helpers.decrementTime(ref overDriveTimer);
-		Helpers.decrementTime(ref ShikiYamiBaraiCD);
-		
 
 		// Charge and release charge logic.
 		chargeLogic(shoot);
@@ -158,60 +136,24 @@ public class BossMammoth : Character {
 			}
 		}
 		
-
-		if (health < 12) {
-					spawnTime += Global.spf;
-					
-					if (spawnTime >= 0.2f) {
-						spawnTime = 0;
-						
-						int randX = Helpers.randomRange(-radius, radius);
-						int randY = Helpers.randomRange(-radius, radius);
-						var randomPos = pos.addxy(randX, randY);
-						new Anim(randomPos, "explosion", 1, player.getNextActorNetId(), true, sendRpc: true);
-
-						//playSound("explosion", sendRpc: true);
-					}
-
-					if (spawnTime >= 0.1f) {
-						
-						
-						int randX = Helpers.randomRange(-radius, radius);
-						int randY = Helpers.randomRange(-radius, radius);
-						var randomPos = pos.addxy(randX, randY);
-						new Anim(randomPos, "dust", 1, player.getNextActorNetId(), true, sendRpc: true);
-
-						
-					}
-
-
-					
-
-				}
-		
 	}
 
-	public int radius = 326;
-	float spawnTime;
-
-	public override bool canDash() {
-		return bonusHealth <= 0;
-	}
 
 	
 
-	public override bool canAirDash() {
-		return bonusHealth <= 0;
+	public override bool canDash() {
+		return true;
 	}
 
-
 	public override bool canWallClimb() {
-		return false;
+		return true;
 	}
 
 	public override string getSprite(string spriteName) {
-		return "flamem_" + spriteName;
-
+		return "claudio_" + spriteName;
+		// NOTE: your character needs at bare minimum
+		// _idle.json, _warp_in.json and _warp_beam.json in order to
+		// work or else the game will crash when he Spawns
 	}
 
 
@@ -228,10 +170,12 @@ public class BossMammoth : Character {
 		Rising,
 		FireWave,
 
+		Launcher,
+
 		DashSlash, 
-		
 		TrippleBusterSlash,
 
+		airRaid
 		
 	}
 
@@ -241,13 +185,14 @@ public class BossMammoth : Character {
 	public override int getHitboxMeleeId(Collider hitbox) {
 		return (int)(sprite.name switch {
 			"kr_block"  /*referenced sprite*/ => MeleeIds.Blocking, /*melee ID related to said sprite*/
-			"flamem_antiair" => MeleeIds.DashSlash,
-			"flamem_fall" => MeleeIds.TrippleSlash,
-			"flamem_inferno_release" => MeleeIds.TrippleBusterSlash,
-			"flamem_jump" => MeleeIds.Rising,
-			"flamem_grab" or "flamem_dash" => MeleeIds.Grab,
-			"fstag_orochinagi_start"  or  "fstag_wall_dash" => MeleeIds.Rising,
-			
+			"claudio_chargeslash"  => MeleeIds.DashSlash,
+			"claudio_trippleslash" => MeleeIds.TrippleSlash,
+			"claudio_shoot2" => MeleeIds.TrippleBusterSlash,
+			"claudio_air_raid" => MeleeIds.TrippleBusterSlash,
+			"claudio_dash" => MeleeIds.Rising,
+			"claudio_rising" => MeleeIds.Rising,
+			 "claudio_jump" when bonusHealth <= 0  => MeleeIds.airRaid,
+			"claudio_ground_punch" or "claudio_dash_end"  => MeleeIds.Launcher,
 
 			_ => MeleeIds.None
 		});
@@ -277,15 +222,22 @@ public class BossMammoth : Character {
 				ShouldClang: false,// this propety makes it so your move clangs in contact shield type hitboxes
 				isZSaberEffect: false,// adds the Zsaber slashing effect
 				addToLevel: addToLevel // make sure this is always active like this or your projectile won't work
-				, hitspark : "empty"
 			),
 
-			(int)MeleeIds.Grab => new GenericMeleeProj(
-				new KRMelee(), projPos, ProjIds.ForceGrabState, player,
+			(int)MeleeIds.Launcher => new GenericMeleeProj(
+				new KRMelee(), projPos, ProjIds.BurensenEND, player,
 				 3,0,10, isReflectShield: false,
 				ShouldClang: false, isZSaberEffect: false,
 				addToLevel: addToLevel
 			),
+
+			(int)MeleeIds.airRaid => new GenericMeleeProj(
+				new KRMelee(), projPos, ProjIds.VileAirRaidStart, player,
+				 0,0,10, isReflectShield: false,
+				ShouldClang: false, isZSaberEffect: false,
+				addToLevel: addToLevel
+			),
+
 			(int)MeleeIds.TrippleSlash => new GenericMeleeProj(
 				new KRMelee(), projPos, ProjIds.X6Saber, player,
 				 3,30,10, isReflectShield: false,
@@ -293,11 +245,11 @@ public class BossMammoth : Character {
 				addToLevel: addToLevel
 			),
 			(int)MeleeIds.Rising => new GenericMeleeProj(
-				new KRMelee(), projPos, ProjIds.X6Saber, player,
+				new KRMelee(), projPos, ProjIds.BlockableLaunch, player,
 				 2,30,10, isReflectShield: false,
 				clashTier: ClashTier.Weak, isZSaberEffect: false,
 				isJuggleProjectile:  true,
-				addToLevel: addToLevel
+				addToLevel: addToLevel, hitspark : "empty"
 			),
 			(int)MeleeIds.TrippleBusterSlash => new GenericMeleeProj(
 				new KRMelee(), projPos, ProjIds.X6Saber, player,
@@ -381,6 +333,22 @@ public class BossMammoth : Character {
 	public void shoot(int chargeLevel) {
 
 
+		if (chargeLevel == 0) {
+			changeState(new KurumitosShikiYamiBaraiLv1(), true);
+			stopCharge();
+		} else if (chargeLevel == 1) {
+			changeState(new KurumitosShikiYamiBaraiLv2(), true);
+			stopCharge();
+		} else if (chargeLevel == 2) {
+			changeState(new KurumitosShikiYamiBaraiLv2(), true);
+			stopCharge();
+		} else if (chargeLevel == 3) {
+			changeState(new KurumitosShikiYamiBaraiLv2(), true);
+			stopCharge();
+		} else if (chargeLevel >= 4) {
+			changeState(new KurumitosOrochinagi(), true);
+			stopCharge();
+		}
 		if (chargeLevel >= 1) {
 			stopCharge();
 		}
@@ -429,11 +397,6 @@ public class BossMammoth : Character {
 	}
 
 
-		public override float getJumpPower() {
-		float jumpModifier = 3;
-	
-		return jumpModifier + base.getJumpPower();
-	}
 
 
 
@@ -459,7 +422,27 @@ public class BossMammoth : Character {
 	public override void render(float x, float y) {
 		addRenderEffect(RenderEffectType.SpeedDevilTrail);
 		// For drawing the growing aura that LastStand and Eigengrau Zero uses.
-		
+		if (visible && bonusHealth == 0) {
+			// Position to draw the sprite to.
+			float auraSize = 1 + omegaAura.twitch + omegaAura.grow;
+			float drawX = pos.x + x + (float)xDir * currentFrame.offset.x * auraSize;
+			float drawY = pos.y + y + (float)yDir * currentFrame.offset.y * auraSize + 1;
+
+			float auraAlpha = 0.75f;
+			
+			// Draw aura.
+			Global.sprites[sprite.name].draw(
+				sprite.frameIndex,
+				drawX, drawY,
+				xDir, yDir,
+				null, auraAlpha,
+				auraSize,
+				auraSize,
+				zIndex - 1,
+				player.omegaAuraShader
+			);
+			updateOmegaAura();
+		}
 
 
 	
@@ -472,33 +455,12 @@ public class BossMammoth : Character {
 
 	public bool isBoss;
 
-	
-	public override Collider getGlobalCollider() {
-		Rect rect = new Rect(0, 0, 18, BaseSigma.sigmaHeight);
-		if (sprite.name.Contains("_ra_")) {
-			rect.y2 = 20;
-		}
-		return new Collider(rect.getPoints(), false, this, false, false, HitboxFlag.Hurtbox, new Point(0, 0));
-	}
-
-
-	public override void landingCode(bool useSound = true) {
-		base.landingCode(useSound);
-		shakeCamera(sendRpc: true);
-		playSound("crash", sendRpc: true);
-		new FlameMStompShockwave(
-			pos, xDir,
-			this, player, player.getNextActorNetId(), rpc: true);
-			shakeCamera(sendRpc: true);
-
-	}
-
 	public override void aiAttack(Actor? target) {
 		int Vattack = Helpers.randomRange(1, 7);
 		Helpers.decrementFrames(ref AIHellBarrageCD);
 		bool isTargetInAir = pos.y > target?.pos.y - 20;
 		bool isTargetClose = target?.getCenterPos().distanceTo(getCenterPos()) < 50;
-		bool isWishinRangedMoves = target?.getCenterPos().distanceTo(getCenterPos()) < 120;
+		bool isWishinRangedMoves = target?.getCenterPos().distanceTo(getCenterPos()) < 220;
 		bool isFacingTarget = (pos.x < target?.pos.x && xDir == 1) || (pos.x >= target?.pos.x && xDir == -1);
 		if (Global.level.is1v1()) {
 			isBoss = true;
@@ -507,80 +469,82 @@ public class BossMammoth : Character {
 			player.superAmmo = player.superMaxAmmo;
 		}
 
+		
 
-		if (!charState.isGrabbedState && !player.isDead && !isInvulnerableAttack()
-				&& aiAttackCooldown <= 0 && charState.attackCtrl) {
+			if (!charState.isGrabbedState && !player.isDead && !isInvulnerableAttack()
+						&& aiAttackCooldown <= 0 && charState.attackCtrl) {
 
-			if (grounded) {
-				switch (Vattack) {
-					case 1 when isFacingTarget:
-						changeState(new BFlameMAntiAir());
-						break;
-					case 2 when isFacingTarget:
-						changeState(new BFlameMGrabStart());
-						break;
-					case 3 when isFacingTarget:
-						changeState(new BFlameMShootState());
-						break;
-					case 4 when isFacingTarget:
-						changeState(new BFlameMOilState());
-						break;
-					case 5 when isFacingTarget:
-						changeState(new BFlameMAntiAir());
-						//slideVel = getDashSpeed() * 2;
-						break;
-					case 6 when isFacingTarget:
-						changeState(new BossJumpStart());
-						//slideVel = getDashSpeed();
-						break;
-					case 7 when isFacingTarget && bonusHealth == 0:
-						changeState(new BFlameMInfernoCharge());
-						
-						break;
+				if (isTargetClose && grounded) {
+					switch (Vattack) {
+						case 1 when isFacingTarget:
+						changeState(new ClaudioTrppleSlash());					
+							break;
+						case 2 when isFacingTarget:
+							changeState(new ClaudioTrppleSlash());	
+							break;
+						case 3 when isFacingTarget:
+						if (bonusHealth <= 0){
+							changeState(new ClaudioChargedSlash());	
+						} else {
+							changeState(new ClaudioGroundPunchState());	
+						}
+							break;
+						case 4 when isFacingTarget:
+							changeState(new ClaudioTrppleSlash());	
+							break;
+						case 5 when isFacingTarget:
+							changeState(new ClaudioGroundPunchState());	
+							break;
+						case 6 when isFacingTarget:
+							changeState(new ClaudioDashPrepare());	
+							break;
+						case 7 when isFacingTarget:
+							changeState(new ClaudioGroundPunchState());	
+							break;
+					}
+				}
+
+				
+
+				if (!isTargetClose && grounded && isWishinRangedMoves) {
+					switch (Vattack) {
+						case 1 when isFacingTarget:
+						if (bonusHealth <= 0){
+						changeState(new ClaudioShingetsurin());	
+						} else {
+							changeState(new ClaudioTrippleBuster());
+						}				
+							break;
+						case 2 when isFacingTarget:
+							changeState(new ClaudioTrippleBuster());	
+							break;
+						case 3 when isFacingTarget:
+							changeState(new ClaudioGuardState());
+							break;
+						case 4 when isFacingTarget:
+							changeState(new ClaudioTrippleBuster());	
+							break;
+						case 5 when isFacingTarget:
+							changeState(new Taunt());
+							if (bossIframes == 0)addHealth(5);
+							break;
+						case 6 when isFacingTarget:
+							changeState(new ClaudioDashPrepare());	
+							break;
+						case 7 when isFacingTarget:
+							changeState(new ClaudioTrippleBuster());	
+							break;
+					}
+				}
+				if (bonusHealth > 0){
+				aiAttackCooldown = Helpers.randomRange(30, 60);
+				} else {
+				aiAttackCooldown = Helpers.randomRange(0, 30);
 				}
 			}
 
-
-
-			if (!grounded && isTargetClose) {
-				switch (Vattack) {
-					case 1 when isFacingTarget:
-						changeState(new BFlameMJumpPressState());
-						break;
-					case 2 when isFacingTarget:
-						changeState(new BFlameMJumpPressState());
-						break;
-					case 3 when isFacingTarget:
-						changeState(new BFlameMJumpPressState());
-						break;
-					case 4 when isFacingTarget:
-						changeState(new BFlameMJumpPressState());
-						break;
-					case 5 when isFacingTarget:
-						changeState(new BFlameMJumpPressState());
-						break;
-					case 6 when isFacingTarget:
-						changeState(new BFlameMJumpPressState());
-						break;
-					case 7 when isFacingTarget:
-						changeState(new BFlameMJumpPressState());
-						break;
-				}
-			}
-			if (bonusHealth > 0) {
-				aiAttackCooldown = Helpers.randomRange(100, 180);
-			} else {
-				if (health > 10){
-				aiAttackCooldown = Helpers.randomRange(60, 120);
-				} 
-				if (health < 10){
-				aiAttackCooldown = Helpers.randomRange(20, 60);
-				}
-			}
-		}
-
-
-
+			
+	
 		base.aiAttack(target);
 	}
 
@@ -601,7 +565,7 @@ public class BossMammoth : Character {
 					if (grounded) {
 						if (aiDodgeCD == 0 && !isDashing) {
 							changeState(new BossGuard());	
-								aiDodgeCD = Helpers.randomRange(100, 220);
+								aiDodgeCD = 300;
 							
 						}
 					} 
@@ -612,4 +576,140 @@ public class BossMammoth : Character {
 		base.aiDodge(target);
 	}
 	
+}
+
+
+
+
+
+
+
+
+
+public class FishFangProj : Projectile, IDamagable {
+	public Actor? target;
+	public float smokeTime = 0;
+	public float maxSpeed = 150;
+	public FishFangProj(
+		Point pos, int xDir, Actor owner, Player player, ushort? netId, float? angle = null, bool rpc = false
+	) : base(
+		pos, xDir, owner, "zarzo_fishfangproj", netId, player
+	) {
+		weapon = HomingTorpedo.netWeapon;
+		netcodeOverride = NetcodeModel.FavorDefender;
+		damager.damage = 2;
+		damager.flinch = Global.superFlinch;
+		vel = new Point(150 * xDir, 0);
+		fadeSprite = "explosion";
+		fadeSound = "explosion";
+		maxTime = 2f;
+		projId = (int)ProjIds.FishFangProj;
+		fadeOnAutoDestroy = true;
+		reflectableFBurner = true;
+		customAngleRendering = true;
+		this.angle = this.xDir == -1 ? 180 : 0;
+		if (angle != null) {
+			this.angle = angle.Value + (this.xDir == -1 ? 180 : 0);
+		}
+		if (rpc) {
+			rpcCreate(pos, owner, ownerPlayer, netId, xDir);
+		}
+		canBeLocal = false;
+	}
+	public static Projectile rpcInvoke(ProjParameters args) {
+		return new FishFangProj(
+			args.pos, args.xDir, args.owner, args.player, args.netId
+		);
+	}
+	bool homing = true;
+	public void reflect(float reflectAngle) {
+		angle = reflectAngle;
+		target = null;
+	}
+	public override void preUpdate() {
+		base.preUpdate();
+		updateProjectileCooldown();
+	}
+	public override void update() {
+		base.update();
+		if (ownedByLocalPlayer && homing) {
+			if (target != null) {
+				if (!Global.level.gameObjects.Contains(target)) {
+					target = null;
+				}
+			}
+			if (target != null) {
+				if (time < 3f) {
+					var dTo = pos.directionTo(target.getCenterPos()).normalize();
+					var destAngle = MathF.Atan2(dTo.y, dTo.x) * 180 / MathF.PI;
+					destAngle = Helpers.to360(destAngle);
+					angle = Helpers.lerpAngle(angle, destAngle, Global.spf * 3);
+				}
+			}
+			if (time >= 0.15) {
+				target = Global.level.getClosestTarget(pos, damager.owner.alliance, true, aMaxDist: Global.screenW * 0.75f);
+			} else if (time < 0.15) {
+				//this.vel.x += this.xDir * Global.spf * 300;
+			}
+			vel.x = Helpers.cosd(angle) * maxSpeed;
+			vel.y = Helpers.sind(angle) * maxSpeed;
+		}
+		smokeTime += Global.spf;
+		if (smokeTime > 0.2) {
+			smokeTime = 0;
+			if (homing) new Anim(pos, "torpedo_smoke", 1, null, true);
+		}
+	}
+	public override void renderFromAngle(float x, float y) {
+		var angle = this.angle;
+		var xDir = 1;
+		var yDir = 1;
+		var frameIndex = 0;
+		float normAngle = 0;
+		if (angle < 90) {
+			xDir = 1;
+			//yDir = -1;
+			normAngle = angle;
+		}
+		if (angle >= 90 && angle < 180) {
+			xDir = -1;
+			//yDir = -1;
+			normAngle = 180 - angle;
+		} else if (angle >= 180 && angle < 270) {
+			xDir = -1;
+			yDir = 1;
+			normAngle = angle - 180;
+		} else if (angle >= 270 && angle < 360) {
+			xDir = 1;
+			yDir = 1;
+			normAngle = 360 - angle;
+		}
+
+		if (normAngle < 18) frameIndex = 0;
+		else if (normAngle >= 18 && normAngle < 36) frameIndex = 1;
+		else if (normAngle >= 36 && normAngle < 54) frameIndex = 2;
+		else if (normAngle >= 54 && normAngle < 72) frameIndex = 3;
+		else if (normAngle >= 72 && normAngle < 90) frameIndex = 4;
+
+		sprite.draw(frameIndex, pos.x + x, pos.y + y, xDir, yDir, getRenderEffectSet(), 1, 1, 1, zIndex, actor: this);
+	}
+	public void applyDamage(float damage, Player? owner, Actor? actor, int? weaponIndex, int? projId) {
+		if (damage > 0) {
+			destroySelf();
+		}
+	}
+	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId) {
+		return damager.owner.alliance != damagerAlliance;
+	}
+	public bool isInvincible(Player attacker, int? projId) {
+		return false;
+	}
+	public bool canBeHealed(int healerAlliance) {
+		return false;
+	}
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false) {
+	}
+	public bool isPlayableDamagable() {
+		return false;
+	}
 }

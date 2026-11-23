@@ -575,9 +575,9 @@ public class FatBoyProj : Projectile {
 		projId = (int)ProjIds.FatBoy;
 		fadeSprite = "vile_mk2_fb_proj_fade";
 		fadeOnAutoDestroy = true;
-		damager.damage = 4;
+		damager.damage = 3;
 		damager.flinch = Global.defFlinch;
-		maxTime = 0.35f;
+		maxTime = 1f;
 		byteAngle = Helpers.to256(byteAngle);
 		this.byteAngle = byteAngle;
 		vel = 5 * 60 * Point.createFromByteAngle(byteAngle);

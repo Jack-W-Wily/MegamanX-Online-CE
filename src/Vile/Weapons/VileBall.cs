@@ -281,7 +281,7 @@ public class VileBombProj : Projectile {
 		this.type = type;
 		if (type == 0) {
 			vel = new Point(100 * xDir, 0);
-			maxTime = 0.45f;
+			maxTime = 2f;
 		}
 		if (type == 1) {
 			vel = new Point(100 * xDir, -200);
@@ -373,11 +373,11 @@ public class PeaceOutRollerProj : Projectile {
 		this.type = type;
 		if (type == 0) {
 			vel = new Point(75 * xDir, 50);
-			maxTime = 0.5f;
+			maxTime = 3f;
 		}
 		if (type == 1) {
 			vel = new Point(100 * xDir, -150);
-			maxTime = 1;
+			maxTime = 5;
 			zIndex = ZIndex.Character;
 		}
 		gravityModifier = 0.5f;

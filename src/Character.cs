@@ -155,6 +155,8 @@ public partial class Character : Actor, IDamagable {
 	public bool insideCharacter;
 	public float invulnTime = 0;
 
+	public float bossIframes = 0;
+
 	public float iframesTime = 0;
 
 		public float counterCooldown;
@@ -1019,6 +1021,7 @@ public partial class Character : Actor, IDamagable {
 
 	}
 
+
 	public override void onCollision(CollideData other) {
 		base.onCollision(other);
 		if (other.myCollider?.flag == null ||
@@ -1032,12 +1035,29 @@ public partial class Character : Actor, IDamagable {
 		if (other.gameObject is CrackedWall cw) {
 
 
+			if (cw.sprite.name.Contains("key")) {
+				if (player.Keys <= 0) {
+					playSound("hearthX1");
+					player.addKey();
+				}
+			} 
 
-			if (cw.sprite.name.Contains("door")){
-				if (charState is not PassDoor) {
+
+
+			if (cw.sprite.name.Contains("door") && !cw.sprite.name.Contains("locked")) {
+				if (charState is not PassDoor && !isWCUTBoss) {
 					
 					cw.changeSprite("ms_door_open", true);
 					changeState(new PassDoor(), true);
+				}
+			} 
+
+			if (cw.sprite.name.Contains("locked") && player.Keys > 0) {
+				if (charState is not PassDoor && !isWCUTBoss) {
+					
+					cw.changeSprite("ms_locked_door_open", true);
+					changeState(new PassDoor(), true);
+					player.Keys--;
 				}
 			} 
 
@@ -1061,14 +1081,72 @@ public partial class Character : Actor, IDamagable {
 						cw.SpawnEntityCD = 40;
 					}
 				}
-				if (cw.kName.Contains("abelhudo")) {
+
+				if (cw.kName.Contains("scrapRobo")) {
 					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
 						
-						new AbelhudoIrregular(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+						new ScrapRobo(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
 				
-						cw.SpawnEntityCD = 999;
+						cw.SpawnEntityCD = 40;
 					}
 				}
+
+				if (cw.kName.Contains("x1digger")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						
+						new Digger(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+				
+						cw.SpawnEntityCD = 40;
+					}
+				}
+
+
+				if (cw.kName.Contains("x1hogumer")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						
+						new HogumerEasy(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+				
+						cw.SpawnEntityCD = 40;
+					}
+				}
+
+				if (cw.kName.Contains("alarmShooter")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						
+						new AlarmShooter(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+				
+						cw.SpawnEntityCD = 40;
+					}
+				}
+
+				if (cw.kName.Contains("flameTurret")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						
+						new FlameTurret(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+				
+						cw.SpawnEntityCD = 40;
+					}
+				}
+
+
+				
+
+
+
+
+				if (cw.kName.Contains("x1bat")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						
+						new EnemyBat(cw.pos, -xDir, otherPlayer.character, otherPlayer, player.getNextActorNetId(), rpc: true);
+				
+						cw.SpawnEntityCD = 40;
+					}
+				}
+
+
+				
+
+
 				if (cw.kName.Contains("kast")) {
 					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
 						
@@ -1093,7 +1171,7 @@ public partial class Character : Actor, IDamagable {
 						cw.SpawnEntityCD = 40;
 					}
 				}
-				if (cw.kName.Contains("greendog")) {
+				if (cw.kName.Contains("greendog") || cw.kName.Contains("greendog2")) {
 					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
 						
 						new GreenDog(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
@@ -1101,6 +1179,26 @@ public partial class Character : Actor, IDamagable {
 						cw.SpawnEntityCD = 40;
 					}
 				}
+
+				if (cw.kName.Contains("reddog") || cw.kName.Contains("reddog2")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						
+						new RedDog(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+				
+						cw.SpawnEntityCD = 40;
+					}
+				}
+
+				if (cw.kName.Contains("bluedog") || cw.kName.Contains("blueDog")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						
+						new BlueDog(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+				
+						cw.SpawnEntityCD = 40;
+					}
+				}
+
+
 				if (cw.kName.Contains("charger")) {
 					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
 						
@@ -1110,7 +1208,7 @@ public partial class Character : Actor, IDamagable {
 					}
 				}
 
-				if (cw.kName.Contains("x1rasoldier")) {
+				if (cw.kName.Contains("x1rasoldier") || cw.kName.Contains("x1RaSoldier")) {
 					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
 						
 						var soldier = new SoldierX1(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
@@ -1119,7 +1217,16 @@ public partial class Character : Actor, IDamagable {
 					}
 				}
 
-				if (cw.kName.Contains("x1driver")) {
+				if (cw.kName.Contains("xtremerasoldier") || cw.kName.Contains("xtremeRaSoldier")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						
+						var soldier = new SoldierX1(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+						soldier.isRideArmor2 = true;
+						cw.SpawnEntityCD = 40;
+					}
+				}
+
+				if (cw.kName.Contains("x1driver") || cw.kName.Contains("x1Driver")) {
 					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
 						
 						var soldier = new SoldierX1(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
@@ -1127,7 +1234,7 @@ public partial class Character : Actor, IDamagable {
 						cw.SpawnEntityCD = 40;
 					}
 				}
-				if (cw.kName.Contains("x1soldier")) {
+				if (cw.kName.Contains("x1soldier") || cw.kName.Contains("x1Soldier")) {
 					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
 						
 						new SoldierX1(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
@@ -1136,7 +1243,25 @@ public partial class Character : Actor, IDamagable {
 					}
 				}
 
-				if (cw.kName.Contains("x1biker")) {
+				if (cw.kName.Contains("x1shielder") || cw.kName.Contains("x1Shielder")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						
+						var shielder = new SoldierX1(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+						shielder.isShielder = true;
+						cw.SpawnEntityCD = 40;
+					}
+				}
+
+				if (cw.kName.Contains("x1gunner") || cw.kName.Contains("x1Gunner")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						
+						var gunner = new SoldierX1(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+						gunner.isGunner = true;
+						cw.SpawnEntityCD = 40;
+					}
+				}
+
+				if (cw.kName.Contains("x1biker") || cw.kName.Contains("x1Biker")) {
 					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
 						
 						var biker = new SoldierX1(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
@@ -1144,14 +1269,7 @@ public partial class Character : Actor, IDamagable {
 						cw.SpawnEntityCD = 40;
 					}
 				}
-				if (cw.kName.Contains("x1biker")) {
-					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
-						
-						var biker = new SoldierX1(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
-						biker.isBiker = true;
-						cw.SpawnEntityCD = 40;
-					}
-				}
+			
 				
 				if (cw.kName.Contains("x1wheeler")) {
 					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
@@ -1193,6 +1311,210 @@ public partial class Character : Actor, IDamagable {
 						cw.SpawnEntityCD = 40;
 					}
 				}
+
+
+				if (cw.kName.Contains("missileTrap")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0 && otherPlayer.character != null) {
+
+					new TorpedoProjMech2(pos.addxy(-300 * xDir, 0), xDir, otherPlayer.character, otherPlayer, player.getNextActorNetId(), rpc: true);
+					new TorpedoProjMech2(pos.addxy(-300 * xDir, 200), xDir, otherPlayer.character, otherPlayer, player.getNextActorNetId(), rpc: true);
+					new TorpedoProjMech2(pos.addxy(-300 * xDir, -200), xDir, otherPlayer.character, otherPlayer, player.getNextActorNetId(), rpc: true);
+					new TorpedoProjMech2(pos.addxy(-300 * xDir, -300), xDir, otherPlayer.character, otherPlayer, player.getNextActorNetId(), rpc: true);
+					new TorpedoProjMech2(pos.addxy(300 * xDir, 0), xDir, otherPlayer.character, otherPlayer, player.getNextActorNetId(), rpc: true);
+					new TorpedoProjMech2(pos.addxy(300 * xDir, 200), xDir, otherPlayer.character, otherPlayer, player.getNextActorNetId(), rpc: true);
+					new TorpedoProjMech2(pos.addxy(300 * xDir, -200), xDir, otherPlayer.character, otherPlayer, player.getNextActorNetId(), rpc: true);
+					new TorpedoProjMech2(pos.addxy(300 * xDir, -300), xDir, otherPlayer.character, otherPlayer, player.getNextActorNetId(), rpc: true);
+						cw.SpawnEntityCD = 40;
+					}
+				}
+
+					if (cw.kName.Contains("pTrap")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new ParasiticBombProj(pos.addxy(-200 * xDir, 0), xDir, otherPlayer.character, otherPlayer, player.getNextActorNetId(), rpc: true);
+						cw.SpawnEntityCD = 40;
+					}
+				}
+
+
+				// Sub Bosses
+
+				if (cw.kName.Contains("abelhudo")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						
+						new AbelhudoIrregular(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+				
+						cw.SpawnEntityCD = 999;
+					}
+				}
+
+				if (cw.kName.Contains("guardian") || cw.kName.Contains("Guardian")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						
+						new Guardian(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+				
+						cw.SpawnEntityCD = 999;
+					}
+				}
+
+				// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+
+
+				if (cw.kName.Contains("SparkMandrill")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new SparkMandrill(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("BoomerangKuwanger")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new BoomerangKuwanger(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("ArmoredArmadillo")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new ArmoredArmadillo(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("FlameMammoth")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new FlameMammoth(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("LaunchOctopus")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new LaunchOctopus(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("ChillPenguin")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new ChillPenguin(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("StormEagle")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new StormEagle(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("StingChameleon")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new StingChameleon(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("Velguarder")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new Velguarder(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("BubbleCrab")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new BubbleCrab(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("FlameStag")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new FlameStag(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("MagnaCentipede")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new MagnaCentipede(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("MorphMoth")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new MorphMoth(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("MorphMothCocoon")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new MorphMothCocoon(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(),  true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("WheelGator")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new WheelGator(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(),  true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("OverdriveOstrich")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new OverdriveOstrich(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(),  true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("WireSponge")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new WireSponge(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(),  true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("BlizzardBuffalo")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new BlizzardBuffalo(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(),  true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("BlastHornet")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new BlastHornet(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(),  true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("ToxicSeahorse")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new ToxicSeahorse(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(),  true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("CrushCrawfish")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new CrushCrawfish(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(),  true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("CrystalSnail")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new CrystalSnail(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(),  true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("NeonTiger")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new NeonTiger(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(),  true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("GravityBeetle")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new GravityBeetle(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(),  true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+				if (cw.kName.Contains("VoltCatfish")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new VoltCatfish(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(),  true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
+					if (cw.kName.Contains("FakeZero")) {
+					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
+						new FakeZero(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(),  true, sendRpc: true);
+						cw.SpawnEntityCD = 999;
+					}
+				}
 				
 			} else {
 			}
@@ -1207,6 +1529,15 @@ public partial class Character : Actor, IDamagable {
 
 		if (other.gameObject is KillZone killZone && !isInvulnerable(true)) {
 			
+
+
+			if (killZone.kName.Contains("bossDoor") ) {
+				
+               if (player.Keys <= 0) {
+					player.Keys = 1;
+				}
+            }
+
 
 			if (killZone.kName.Contains("vileChaseTrigger") ) {
 				
@@ -1432,6 +1763,7 @@ public partial class Character : Actor, IDamagable {
 		Helpers.decrementTime(ref crystalizeInvulnTime);
 		Helpers.decrementTime(ref grabInvulnTime);
 		Helpers.decrementTime(ref darkHoldInvulnTime);
+		Helpers.decrementTime(ref bossIframes);
 	}
 
 	public void genericPuppetControl() {
@@ -1502,7 +1834,7 @@ public partial class Character : Actor, IDamagable {
 				overDriveTimer = 15;
 			} 
 			if (health <= 10 && bonusHealth == 0) {
-				overDriveTimer = 9999;
+				overDriveTimer = 60;
 			} 
 			
 			if (health > 10 && bonusHealth == 0) {
@@ -1562,6 +1894,10 @@ public partial class Character : Actor, IDamagable {
 			}
 		}
 
+
+		if (bossIframes > 0) {
+			charState.invincible = true;
+		}
 		// Wcut Burst System
 
 		if (isInDamageSprite() &&
@@ -3029,6 +3365,7 @@ public partial class Character : Actor, IDamagable {
 		return 42;
 	}
 
+	
 	public override void render(float x, float y) {
 		if (!shouldRender(x, y)) {
 			return;
@@ -3043,6 +3380,12 @@ public partial class Character : Actor, IDamagable {
 			} else {
 				alpha *= 0.85f;
 			}
+		}
+
+		if (bossIframes > 0) {
+			if (Global.flFrameCount % 4 < 2) {
+				addRenderEffect(RenderEffectType.Hit, 3, 6);
+			} 
 		}
 		base.render(x, y);
 		if (savedAlpha != null) {

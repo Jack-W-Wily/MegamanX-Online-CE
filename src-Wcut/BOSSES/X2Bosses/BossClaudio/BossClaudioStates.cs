@@ -120,6 +120,10 @@ public class BossJumpStart : CharState {
 
 	public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);
+		if (!character.sprite.name.Contains("jump_start")) {
+			sprite = "crouch_start";
+			character.changeSpriteFromName("crouch_start",true);
+		}
 		character.useGravity = false;
 		character.vel.y = 0;
 	}

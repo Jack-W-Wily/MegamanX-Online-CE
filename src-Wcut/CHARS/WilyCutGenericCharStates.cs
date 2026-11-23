@@ -654,6 +654,75 @@ public class LaunchedState : CharState {
 
 
 
+
+public class MLaunchedState : MaverickState {
+	
+	//private bool once;
+	public bool launched;
+
+	Anim? anim;
+	float launchTime;
+	bool once;
+	public MLaunchedState() : base("hurt") {
+	
+		superArmor = true;
+	}
+
+
+
+	public override void onExit(MaverickState? newState) {
+		base.onExit(newState);
+		var character = maverick;
+		character.useGravity= true;
+	}
+
+	public override void update() {
+		base.update();
+		var character = maverick;
+		if (launched) {
+			launchTime += Global.spf;
+			if (launchTime > 0.8f) {
+				character.changeToIdleOrFall();
+				return;
+			}
+
+			for (int i = 1; i <= 4; i++) {
+				CollideData collideData = Global.level.checkTerrainCollisionOnce(character, 0, -10 * i, autoVel: true);
+				if (!character.grounded && collideData != null && collideData.gameObject is Wall wall
+					&& !wall.isMoving && !wall.topWall && collideData.isCeilingHit()) {
+					if (!once) {
+						once = true;
+						character.applyDamage(2, player, character, (int)WeaponIds.SpeedBurner, (int)ProjIds.SpeedBurnerRecoil);
+						character.playSound("crash", sendRpc: true);
+						character.shakeCamera(sendRpc: true);
+								character.changeState(
+							new MKnockedDown(
+								-character.xDir
+							), true
+						);
+			character.angle = 0;
+			
+			character.shakeCamera(sendRpc: true);
+			anim = new Anim(character.pos, "hitwave_wall", -character.xDir, null, true);
+			anim.angle = 90;
+					}
+				}
+			}
+
+		}
+
+		if (!launched) {
+			launched = true;
+			character.unstickFromGround();
+			character.vel.y = -600;
+		}
+	}
+}
+
+
+
+
+
 public class LaunchedStateWeak : CharState {
 	
 	//private bool once;
@@ -851,8 +920,13 @@ public class MKnockedDown : MaverickState {
 	}
 
 	public override void onEnter(MaverickState oldState) {
-		base.onEnter(oldState);
 		var character = maverick;
+		base.onEnter(oldState);
+		if (character.sprite.name.Contains("knocked_down")) {
+			character.changeSpriteFromName("hurt", true);
+			sprite = "hurt";
+		}
+		
 		if (character.grounded){
 		character.vel.y = -100;
 		}
@@ -894,6 +968,10 @@ public class MKnockedDown : MaverickState {
 		if (hurtSpeed != 0) {
 			hurtSpeed = Helpers.toZero(hurtSpeed, 400 * Global.spf, hurtDir);
 			character.move(new Point(hurtSpeed, 0));
+		}
+
+		if (stateTime > 2f) {
+			character.changeState(new MFall(), true);
 		}
 
 		if (stateTime >= flinchTime) {

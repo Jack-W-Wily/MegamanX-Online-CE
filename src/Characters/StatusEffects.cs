@@ -106,6 +106,18 @@ public class Hurt : CharState {
 				character.invulnTime = 0.8f;
             }
 			character.changeToIdleOrFall();
+			if (character.isWCUTBoss) {
+				if (character.health > 10) {
+					character.bossIframes = 3;
+				} else {
+					if (character.bonusHealth > 0) {
+						character.bossIframes = 1;
+					}
+					else {
+						character.bossIframes = 2f;
+					}
+				}
+			}
 		}
 	}
 	public override void onExit(CharState? newState) {

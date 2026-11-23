@@ -263,6 +263,9 @@ public class SigmaBallShootWC : CmdSigmaStateWC {
 			character.changeToIdleOrFall();
 		}
 
+		if (player.isAI && character.sprite.loopCount > 5) {
+			character.changeToIdleOrFall();
+		}
 		// By disabling the code bellow, you can sort of make it MMX1 Accurate
 		if ( !player.isAI && character.sprite.loopCount > 0 && player.input.isPressed(Control.Special1, player)) {
 			character.changeToIdleOrFall();
@@ -438,7 +441,7 @@ public class SigmaWallDashStateWC : CmdSigmaStateWC {
 
 		character.move(vel);
 
-		if (stateTime > 0.7f) {
+		if (stateTime > 1.3f) {
 			character.changeState(character.getFallState(), true);
 		}
 		if (player.input.isPressed(Control.Shoot, player) &&

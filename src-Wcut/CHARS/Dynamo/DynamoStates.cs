@@ -883,6 +883,51 @@ public class DynamoGPChargeState : CharState {
 
 
 
+
+public class DynamoGPChargeStateAI : CharState {
+	
+	public float pillarCount;
+
+	public DynamoGPChargeStateAI() : base("groundpunch_charge", "") {
+		enterSound = "dynamocharge";
+	}
+
+	public override void update() {
+		base.update();
+		if (player == null) return;
+
+	character.turnToInput(player.input, player);
+
+		pillarCount += Global.spf;
+				if (character.bonusHealth > 0){
+				if (stateTime > 2f) { 
+					character.changeState(new DynamoGPStateLV3()); 
+				}
+				} else {
+			if (stateTime > 1f) { 
+					character.changeState(new DynamoGPStateLV3()); 
+				}
+			}
+		
+				
+	
+		
+	}
+
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+		character.stopMoving();
+}
+
+	public override void onExit(CharState? newState) {
+		base.onExit(newState);
+	}
+}
+
+
+
+
+
 public class DynamoGPState : CharState {
 	
 	bool fired = false;

@@ -600,7 +600,7 @@ public class VAVAV : Vile {
 		bool WeaponRightHeld = player.input.isPressed(Control.WeaponRight, player);
 
 		SpecialMoves();
-		if (WeaponRightHeld && player.vileAmmo > 0) {
+		if (player.input.isPressed(Control.WeaponRight, player) && player.vileAmmo > 0) {
 		getVulcanMoves();
 		}
 		if (!player.input.checkHadoken(player, xDir, Control.Shoot)

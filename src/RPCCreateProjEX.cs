@@ -273,6 +273,10 @@ public partial class RPCCreateProj : RPC {
 		{ (int)ProjIds.CSnailCrystalHunter, CSnailCrystalHunterProj.rpcInvoke },
 		{ (int)ProjIds.OverdriveOSonicSlicer, OverdriveOSonicSlicerProj.rpcInvoke },
 		{ (int)ProjIds.OverdriveOSonicSlicerUp, OverdriveOSonicSlicerUpProj.rpcInvoke },
+		
+		{ (int)ProjIds.SigmaDestructionRayProj, SigmaDestructionRayProj.rpcInvoke },
+		{ (int)ProjIds.SigmaDestructionRayProj2, SigmaDestructionRayProj2.rpcInvoke },
+
 		{ (int)ProjIds.FakeZeroBuster, FakeZeroBusterProj.rpcInvoke },
 		{ (int)ProjIds.FakeZeroBuster2, FakeZeroBuster2Proj.rpcInvoke },
 		{ (int)ProjIds.FakeZeroBuster3, FakeZeroBusterProj3.rpcInvoke },
@@ -332,6 +336,9 @@ public partial class RPCCreateProj : RPC {
 		{ (int)ProjIds.MechTorpedo, TorpedoProjMech.rpcInvoke },
 		{ (int)ProjIds.MechTorpedo2, TorpedoProjMech2.rpcInvoke },
 
+
+		{ (int)ProjIds.EnemyBat, EnemyBat.rpcInvoke },
+
 		// WCut Chars RPCEX
 
 		// VAVA
@@ -379,7 +386,10 @@ public partial class RPCCreateProj : RPC {
 		{ (int)ProjIds.HighmaxStunShot, HighmaxStunShot.rpcInvoke },
 		{ (int)ProjIds.HighmaxWallStart, HighmaxWallStart.rpcInvoke },
 		{ (int)ProjIds.HighmaxWall, HighmaxWallProj.rpcInvoke },
-	
+		
+
+		//Enemies
+		{ (int)ProjIds.DiggerPick, DiggerPick.rpcInvoke },
 	};
 
 }

@@ -32,7 +32,7 @@ public class AbelhudoIrregular : Maverick {
 		}
 
 		armorClass = ArmorClass.Light;
-		height = 24;
+		height = 44;
 	}
 
 	public bool healthvalueOnce = false;
@@ -195,7 +195,7 @@ public class TorpedoProjMech2 : Projectile, IDamagable {
 	public TorpedoProjMech2(
 		Point pos, int xDir, Actor owner, Player player, ushort? netId, float? angle = null, bool rpc = false
 	) : base(
-		pos, xDir, owner, "frog_torpedo", netId, player	
+		pos, xDir, owner, "enemy_missilelec_mproj", netId, player	
 	) {
 		weapon = RideArmor.netWeapon;
 		damager.damage = 2;
@@ -325,6 +325,102 @@ public class TorpedoProjMech2 : Projectile, IDamagable {
 }
 
 
+
+
+
+public class EnemyBat : Projectile, IDamagable {
+	public Actor? target;
+	public float smokeTime = 0;
+	public float maxSpeed = 150;
+	public EnemyBat(
+		Point pos, int xDir, Actor owner, Player player, ushort? netId, float? angle = null, bool rpc = false
+	) : base(
+		pos, xDir, owner, "enemy_bat", netId, player
+	) {
+		weapon = LaunchOctopus.netWeapon;
+		damager.damage = 2;
+		damager.hitCooldown = 60;
+		destroyOnHit = false;
+		damager.flinch = 30;
+		vel = new Point(150 * xDir, 0);
+		fadeSprite = "explosion";
+		fadeSound = "explosion";
+		hitSound = "hurt";
+		maxTime = 9f;
+		projId = (int)ProjIds.EnemyBat;
+		fadeOnAutoDestroy = true;
+		reflectableFBurner = true;
+		this.angle = this.xDir == -1 ? 180 : 0;
+		if (angle != null) {
+			this.angle = angle.Value + (this.xDir == -1 ? 180 : 0);
+		}
+		if (rpc) {
+			rpcCreate(pos, owner, ownerPlayer, netId, xDir);
+		}
+		canBeLocal = false;
+	}
+	public static Projectile rpcInvoke(ProjParameters args) {
+		return new EnemyBat(
+			args.pos, args.xDir, args.owner, args.player, args.netId
+		);
+	}
+	bool homing = true;
+	public void reflect(float reflectAngle) {
+		angle = reflectAngle;
+		target = null;
+	}
+	public override void preUpdate() {
+		base.preUpdate();
+		updateProjectileCooldown();
+	}
+	public override void update() {
+		base.update();
+		if (ownedByLocalPlayer && homing) {
+			if (target != null) {
+				if (!Global.level.gameObjects.Contains(target)) {
+					target = null;
+				}
+			}
+			if (target != null) {
+				if (time < 3f) {
+					var dTo = pos.directionTo(target.getCenterPos()).normalize();
+					var destAngle = MathF.Atan2(dTo.y, dTo.x) * 180 / MathF.PI;
+					destAngle = Helpers.to360(destAngle);
+					if (angle != null) angle = Helpers.lerpAngle((float)angle, destAngle, Global.spf * 3);
+				}
+			}
+			if (time >= 0.15) {
+				target = Global.level.getClosestTarget(pos, damager.owner.alliance, true, aMaxDist: Global.screenW * 0.75f);
+			} else if (time < 0.15) {
+				//this.vel.x += this.xDir * Global.spf * 300;
+			}
+			if (angle != null) {
+				vel.x = Helpers.cosd((float)angle) * maxSpeed;
+				vel.y = Helpers.sind((float)angle) * maxSpeed;
+			}
+		}
+		
+	}
+	public void applyDamage(float damage, Player? owner, Actor? actor, int? weaponIndex, int? projId) {
+		if (damage > 0) {
+			destroySelf();
+		}
+	}
+	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId) {
+		return damager.owner.alliance != damagerAlliance;
+	}
+	public bool isInvincible(Player attacker, int? projId) {
+		return false;
+	}
+	public bool canBeHealed(int healerAlliance) {
+		return false;
+	}
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false) {
+	}
+	public bool isPlayableDamagable() {
+		return false;
+	}
+}
 
 
 public class EnemyWheeler : Projectile, IDamagable {

@@ -1390,6 +1390,15 @@ public class Damager {
 
 
 
+			if ((projId == (int)ProjIds.BlockableLaunch
+			|| projId == (int)ProjIds.TornadoCharged
+			|| projId == (int)ProjIds.RisingSpecter
+			) && !maverick.sprite.name.Contains("block") && !maverick.sprite.name.Contains("guard")) {
+
+				maverick.changeState(new MLaunchedState());
+			}
+
+
 			if (projId == (int)ProjIds.BurensenEND && !maverick.sprite.name.Contains("guard")) {
 				maverick.shakeCamera(sendRpc: true);
 				if (attacker != null) {

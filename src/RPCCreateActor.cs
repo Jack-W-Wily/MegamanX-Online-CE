@@ -19,6 +19,7 @@ public enum NetActorCreateId {
 	WolfSigmaHead,
 	WolfSigmaHand,
 	LargeHealth,
+	Key,
 	SmallHealth,
 	LargeAmmo,
 	SmallAmmo,
@@ -52,7 +53,10 @@ public enum NetActorCreateId {
 
 	// For WCUT enemies
 	MetClassic,
+	ScrapRobo,
 	GreenDog,
+	BlueDog,
+	RedDog,
 	HogumerEasy,
 	MissileElecBlue,
 	MissileElecRed,
@@ -73,8 +77,17 @@ public enum NetActorCreateId {
 
 	Charger,
 
+	Guardian,
+
+	Digger,
+
+	FlameTurret,
+
+	AlarmShooter,
+
 	// For Classic Era WPS stuff
 	DWrapBigBubble,
+	
 	
 
 	
@@ -143,6 +156,9 @@ public class RPCCreateActor : RPC {
 				break;
 			case (int)NetActorCreateId.LargeHealth:
 				new LargeHealthPickup(player, pos, netProjByte, false);
+				break;
+			case (int)NetActorCreateId.Key:
+				new KeyPickup(player, pos, netProjByte, false);
 				break;
 			case (int)NetActorCreateId.SmallHealth:
 				new SmallHealthPickup(player, pos, netProjByte, false);
@@ -237,8 +253,29 @@ public class RPCCreateActor : RPC {
 			case (int)NetActorCreateId.GreenDog:
 				new GreenDog(player, pos,  xDir, netProjByte, false);
 				break;
+			case (int)NetActorCreateId.BlueDog:
+				new BlueDog(player, pos,  xDir, netProjByte, false);
+				break;
+			case (int)NetActorCreateId.RedDog:
+				new RedDog(player, pos,  xDir, netProjByte, false);
+				break;
+			case (int)NetActorCreateId.Guardian:
+				new Guardian(player, pos,  xDir, netProjByte, false);
+				break;
 			case (int)NetActorCreateId.MetClassic:
 				new MetClassic(player, pos,  xDir, netProjByte, false);
+				break;
+			case (int)NetActorCreateId.ScrapRobo:
+				new ScrapRobo(player, pos,  xDir, netProjByte, false);
+				break;
+			case (int)NetActorCreateId.AlarmShooter:
+				new AlarmShooter(player, pos,  xDir, netProjByte, false);
+				break;
+			case (int)NetActorCreateId.Digger:
+				new Digger(player, pos,  xDir, netProjByte, false);
+				break;
+			case (int)NetActorCreateId.FlameTurret:
+				new FlameTurret(player, pos,  xDir, netProjByte, false);
 				break;
 			case (int)NetActorCreateId.HogumerEasy:
 				new HogumerEasy(player, pos,  xDir, netProjByte, false);

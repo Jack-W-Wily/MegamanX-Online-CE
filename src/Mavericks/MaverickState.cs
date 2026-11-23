@@ -1592,6 +1592,72 @@ public class MShoot : MaverickState {
 
 
 
+
+// A generic shoot projectile state that any Maverick can use
+public class MShoot2 : MaverickState {
+	bool shotOnce;
+	string shootSound;
+	public Action<Point, int> getProjectile;
+	public float shootFramesHeld;
+	bool shootReleased;
+	public MShoot2(Action<Point, int> getProjectile, string shootSound) : base("shoot2") {
+		this.getProjectile = getProjectile;
+		this.shootSound = shootSound;
+	}
+
+	public override void update() {
+		base.update();
+		if (player == null) return;
+
+		if (input.isHeld(Control.Shoot, player)) {
+			if (!shootReleased) {
+				shootFramesHeld += maverick.speedMul;
+			}
+		} else {
+			shootReleased = true;
+		}
+
+		Point? shootPos = maverick.getFirstPOI();
+		if (!shotOnce && shootPos != null) {
+			shotOnce = true;
+			if (!string.IsNullOrEmpty(shootSound)) maverick.playSound(shootSound, sendRpc: true);
+			getProjectile(shootPos.Value, maverick.xDir);
+		}
+
+		if (consecutiveWaitTime > 0 && consecutiveData != null) {
+			consecutiveWaitTime += Global.spf;
+			if (consecutiveWaitTime >= consecutiveData.consecutiveDelay) {
+				consecutiveData.consecutiveCount++;
+				MShoot2 newState = new MShoot2(getProjectile, shootSound) {
+					consecutiveData = consecutiveData
+				};
+				maverick.changeState(newState, ignoreCooldown: true);
+			}
+		}
+
+		if (maverick.isAnimOver()) {
+			if (consecutiveData?.isOver() == false) {
+				if (consecutiveWaitTime == 0) {
+					maverick.changeSpriteFromName("idle", true);
+					consecutiveWaitTime = Global.spf;
+				}
+			} else {
+				maverick.changeToIdleFallOrFly();
+			}
+		}
+	}
+
+	public override void onEnter(MaverickState oldState) {
+		base.onEnter(oldState);
+	}
+
+	public override void onExit(MaverickState newState) {
+		base.onExit(newState);
+	}
+}
+
+
+
 public class MGuard : MaverickState {
 	public MGuard() : base("guard") {
 		aiAttackCtrl = true;

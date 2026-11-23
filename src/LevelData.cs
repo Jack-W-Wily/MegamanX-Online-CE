@@ -561,7 +561,15 @@ public class LevelData {
 		if (customSize != -1) {
 			return customSize == 5;
 		}
-		if (name is "giantdam" or "gallery" or "powercenterfull" or "st_cybermaze_test") {
+		if (name is "giantdam" 
+		or "gallery" 
+		or "powercenterfull" 
+		or "st_cybermaze_test"
+		or "st_factory_mammoth"
+		or "st_factory_entrance"
+		or "st_factory_frozen"
+		
+		) {
 			return true;
 		}
 		return name.EndsWith("_collosal") || name.EndsWith("_xl");
@@ -580,6 +588,8 @@ public class LevelData {
 		{ "airport", "stormEagle" },
 		{ "bossroom", "boss_X1" },
 		{ "factory", "flameMammoth" },
+		{ "st_factory_entrance", "flameMammoth" },
+		{ "st_factory_mammoth", "flameMammoth" },
 		{ "gallery", "armoredArmadillo" },
 		{ "forest", "stingChameleon" },
 		{ "forest2", "DarkForrest" },
@@ -633,7 +643,7 @@ public class LevelData {
 		{ "zerovirus_1v1", "XvsZeroV2_megasfc" },
 		{ "zero_vs_x_1v1", "XvsZeroV2_megasfc" },
 		{ "centralcomputer_1v1", "zero_X2" },
-		{ "sigma4_1v1", "commanderSigma" },
+		{ "sigma4_1v1", "hellSigma_oldgsu" },
 
 		// Others.
 		{ "highway_1v1" , "fortressBoss_X1"},
@@ -662,6 +672,11 @@ public class LevelData {
 
 
 		{ "st_x_x1_highway", "CentralHighway"},
+		{ "vs_dynamo_1v1", "dynamo"},
+
+		{ "st_factory_frozen", "AfterWar" }
+
+
 
 	};
 

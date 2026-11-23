@@ -311,11 +311,17 @@ public class Vile : Character {
 		
 	}
 
+
+
+ 	public	float VulcanCD;
+
+
+	
 	public override void update() {
 		base.update();
 		VileWeaponUpdate();
 		Supers();
-
+		Helpers.decrementTime(ref VulcanCD);
 
 
 
@@ -507,7 +513,7 @@ public class Vile : Character {
 			if (player.input.isAPressed(player) && player.input.isL2Held(player)) {
 				changeState(new VileChainGrabState());
 			}
-			if (player.input.isPressed(Control.R2,player) && player.input.isL2Held(player)) {
+			if (player.input.isPressed(Control.R2,player) && charState is Dash or AirDash) {
 				changeState(new Vava1GizmoDash());
 			}
 			if (player.input.isPressed(Control.Dash,player) && player.input.isL2Held(player)) {
@@ -577,12 +583,17 @@ public class Vile : Character {
 			) {
 				cannonWeapon?.vileShoot(this);	
 			}
-			if (WeaponRightHeld && vulcanWeapon.type > -3) {
+			if (player.input.isPressed(Control.WeaponRight, player) && VulcanCD == 0
+			 && vulcanWeapon.type > -3 && vulcanWeapon?.shootCooldown == 0) {
 				vulcanWeapon?.vileShoot(this);
+				VulcanCD = 0.12f;
 			}
 			}
 		return base.attackCtrl();
 	}
+
+
+
 
 	public bool normalAttacks() {
 		if (!grounded) {

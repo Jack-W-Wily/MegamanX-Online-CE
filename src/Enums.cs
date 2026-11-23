@@ -896,7 +896,8 @@ public enum ProjIds {
 
 	RollingShieldCharged2,
 
-
+	DiggerPick,
+	MeleeFireAttack,
 	NormalPush,
 	HeavyPush,
 
@@ -999,6 +1000,8 @@ public enum ProjIds {
 	// EnemyRPCs (PROJIDS)
 	HGM2RPC,
 	EnemyWheeler,
+
+	EnemyBat,
 	MissileElecSpark,
 
 	EnemySubBossColision,
@@ -1016,6 +1019,9 @@ public enum ProjIds {
 	ZInfernoBeam,
 	ZinfernoBeam2,
 
+	SigmaDestructionRayProj,
+
+	SigmaDestructionRayProj2,
 
 	// Special damage types.
 	SelfDmg = 30000,

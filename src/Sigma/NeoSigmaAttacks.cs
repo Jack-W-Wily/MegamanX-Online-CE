@@ -102,6 +102,8 @@ public class SigmaElectricBallWeapon : Weapon {
 
 public class SigmaElectricBallProj : Projectile {
 
+
+	Actor? netowner;
 	public SigmaElectricBallProj(
 		Point pos, int xDir, float byteAngle, Actor owner, 
 		Player player, ushort? netId, bool rpc = false
@@ -114,8 +116,8 @@ public class SigmaElectricBallProj : Projectile {
 		damager.hitCooldown = 12;
 		projId = (int)ProjIds.Sigma2Ball;
 		destroyOnHit = false;
-	
-		maxTime = 0.5f;
+		netowner = owner;
+		maxTime = 5f;
 		byteAngle = byteAngle % 256;
 		vel.x = 200 * Helpers.cosb(byteAngle);
 		vel.y = 200 * Helpers.sinb(byteAngle);
@@ -124,6 +126,32 @@ public class SigmaElectricBallProj : Projectile {
 			rpcCreateByteAngle(pos, owner, ownerPlayer, netId, byteAngle);
 		}
 	}
+
+
+
+public override void update() {
+		base.update();
+
+		if (time > 0.5f) {
+			
+			if (time > 1f) {
+				if (time < 1.3f){
+				vel.y = -300;
+				} else {
+				vel.y += 10 ;
+				}
+				
+				
+			} else {
+			vel.y = 0;
+			vel.x = 0;
+			}
+		}
+		
+	}
+	
+
+
 	public static Projectile rpcInvoke(ProjParameters args) {
 		return new SigmaElectricBallProj(
 			args.pos, args.xDir, args.byteAngle, args.owner, args.player, args.netId
@@ -207,6 +235,45 @@ public class SigmaElectricBallState : CharState {
 
 
 
+public class SigmaElectricBallStateX1 : CharState {
+	bool fired;
+	public Character neoSigma = null!;
+	public SigmaElectricBallStateX1() : base("shoot2") {
+		enterSound = "sigma2shoot";
+		superArmor = true;
+	}
+
+	public override void update() {
+		base.update();
+
+		if (character.frameIndex > 14 && !fired) {
+			fired = true;
+			character.playSound("sigma2ball", sendRpc: true);
+			Point pos = character.pos.addxy(0, -20);
+			character.playSound("overdriveoShoot2", sendRpc: true);
+			for (int i = 0; i < 5; i++) {
+				new SigmaDestructionRayProj(
+					pos, 1, i, character, player,
+					player.getNextActorNetId(), rpc: true
+				);
+		}}
+
+		if (character.isAnimOver()) {
+			character.changeToIdleOrFall();
+		}
+	}
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+		character.clenaseDmgDebuffs();
+		neoSigma = character;
+	}
+}
+
+
+
+
+
+
 public class SigmaDarkInferno : CharState {
 	bool fired;
 
@@ -214,7 +281,7 @@ public class SigmaDarkInferno : CharState {
 	public Character neoSigma = null!;
 	public SigmaDarkInferno() : base("dark_inferno") {
 		enterSound = "sigma2shoot";
-		invincible = true;
+		superArmor = true;
 	}
 
 	public override void update() {
@@ -320,11 +387,14 @@ public class SigmaElectricBall2StateEX : CharState {
 		}
 
 		Point shootPos = character.getCenterPos().addxy(52*character.xDir, -8);
-		if (character.frameIndex >= 17 && !fired) {
+		if (!fired)	{
 			fired = true;
-			SigmaBalls = new SigmaElectricBall2Proj(
-				shootPos, character.xDir, neoSigma, player, player.getNextActorNetId(), rpc: true
-			);
+			
+				new SigmaElectricBall2Proj(
+					shootPos, 1, character, player,
+					player.getNextActorNetId(), rpc: true
+				);
+		
 		}
 
 		if (character.isAnimOver()) {
@@ -371,6 +441,129 @@ public class SigmaElectricBall2State : CharState {
 	}
 }
 */
+
+
+
+
+
+public class SigmaDestructionRayProj : Projectile {
+	public float displacent;
+	public float offset;
+	public Point dest;
+	public bool fall;
+
+	public SigmaDestructionRayProj(
+		Point pos, int xDir, int num, Actor owner, Player player, ushort? netId, bool rpc = false
+	) : base(
+		pos, xDir, owner, "sigma_destruction_ray", netId, player
+	) {
+		weapon = OverdriveOstrich.getWeapon();
+		damager.damage = 8;
+		damager.hitCooldown = 15;
+		damager.flinch = Global.defFlinch;
+		fadeSprite = "sonicslicer_charged_fade";
+		maxTime = 1;
+		projId = (int)ProjIds.SigmaDestructionRayProj;
+		destroyOnHit = false;
+		fadeOnAutoDestroy = true;
+		if (num == 0) dest = new Point(-150, -100);
+		if (num == 1) dest = new Point(-100, -100);
+		if (num == 2) dest = new Point(-0, -100);
+		if (num == 3) dest = new Point(100, -100);
+		if (num == 4) dest = new Point(150, -100);
+
+		vel.y = -800;
+		useGravity = true;
+
+		if (rpc) {
+			rpcCreate(pos, owner, ownerPlayer, netId, xDir, (byte)num);
+		}
+	}
+	public static Projectile rpcInvoke(ProjParameters args) {
+		return new SigmaDestructionRayProj(
+			args.pos, args.xDir, args.extraData[0], args.owner, args.player, args.netId
+		);
+	}
+
+	public override void update() {
+		base.update();
+
+		vel.y += Global.speedMul * getGravity();
+		if (!fall) {
+			displacent = Helpers.lerp(displacent, dest.x, Global.spf * 10);
+			incPos(new Point(displacent - offset, 0));
+			offset = displacent;
+
+			if (vel.y > 0) {
+				fall = true;
+				yDir = -1;
+			}
+		}
+	}
+}
+
+
+
+
+
+
+public class SigmaDestructionRayProj2 : Projectile {
+	public float displacent;
+	public float offset;
+	public Point dest;
+	public bool fall;
+
+	public SigmaDestructionRayProj2(
+		Point pos, int xDir, int num, Actor owner, Player player, ushort? netId, bool rpc = false
+	) : base(
+		pos, xDir, owner, "sigma_destruction_ray2", netId, player
+	) {
+		weapon = OverdriveOstrich.getWeapon();
+		damager.damage = 6;
+		damager.hitCooldown = 15;
+		damager.flinch = Global.defFlinch;
+		fadeSprite = "sonicslicer_charged_fade";
+		maxTime = 1;
+		projId = (int)ProjIds.SigmaDestructionRayProj2;
+		destroyOnHit = false;
+		fadeOnAutoDestroy = true;
+		if (num == 0) dest = new Point(0, -100);
+		if (num == 1) dest = new Point(0, -100);
+		if (num == 2) dest = new Point(0, -100);
+		if (num == 3) dest = new Point(0, -100);
+		if (num == 4) dest = new Point(0, -100);
+
+		vel.y = -100;
+		useGravity = true;
+
+		if (rpc) {
+			rpcCreate(pos, owner, ownerPlayer, netId, xDir, (byte)num);
+		}
+	}
+	public static Projectile rpcInvoke(ProjParameters args) {
+		return new SigmaDestructionRayProj2(
+			args.pos, args.xDir, args.extraData[0], args.owner, args.player, args.netId
+		);
+	}
+
+	public override void update() {
+		base.update();
+
+		vel.y += Global.speedMul * getGravity();
+		if (!fall) {
+			displacent = Helpers.lerp(displacent, dest.x, Global.spf * 10);
+			incPos(new Point(displacent - offset, 0));
+			offset = displacent;
+
+			if (vel.y > 0) {
+				fall = true;
+			}
+		}
+	}
+}
+
+
+
 public class SigmaCooldownState : CharState {
 	public SigmaCooldownState(string sprite) : base(sprite) {
 	}
@@ -382,6 +575,200 @@ public class SigmaCooldownState : CharState {
 		}
 	}
 }
+
+
+
+
+
+
+
+public class SigmaBossDash : CharState {
+
+
+	public SigmaBossDash() : base("dash") {
+		immuneToWind = true;
+		enterSound = "GDash";
+	}
+
+	public override void update() {
+		base.update();
+		if (!character.sprite.name.Contains("end")) {
+		character.move(new Point(character.xDir * 300, 0));
+		}
+		if (stateTime  > 0.3f) {
+		character.changeState(new SigmaSlashStateGroundWC(), true);
+		}
+	
+		
+
+
+	}
+
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+		character.useGravity = false;
+	}
+
+	public override void onExit(CharState? newState) {
+		base.onExit(newState);
+		character.useGravity = true;
+	}
+}
+
+
+
+
+
+public class SigmaDestrucionRayState : CharState {
+	int state;
+	Point poi;
+	public SigmaDestrucionRayState() : base("angry_thunder_start") {
+		superArmor = true;
+	
+	}
+
+	public override void update() {
+		base.update();
+		if (player == null) return;
+		var maverick = character;
+		if (state == 0 && maverick.getFirstPOI() != null) {
+			state++;
+			poi = maverick.getFirstPOIOrDefault();
+			new WolfSigmaBeam(new TriadThunder(), poi.addxy(0, -130), maverick.xDir, 1, 1, player, player.getNextActorNetId(), rpc: true);
+		}
+
+		if (state == 1 && maverick.frameIndex == 5) {
+			state++;
+			var spawnPos = poi.addxy(50 * maverick.xDir, -120);
+			var closestTarget = Global.level.getClosestTarget(poi, player.alliance, true, aMaxDist: 450);
+			if (closestTarget != null) spawnPos.x = closestTarget.pos.x;
+			new SigmaDestructionRayProj2(
+					spawnPos, 1, 0, character, player,
+					player.getNextActorNetId(), rpc: true
+				);
+		}
+
+		if (state == 2 && maverick.frameIndex == 8) {
+			state++;
+			var spawnPos = poi.addxy(-50 * maverick.xDir, -120);
+			var closestTarget = Global.level.getClosestTarget(poi, player.alliance, true, aMaxDist: 450);
+			if (closestTarget != null) spawnPos.x = closestTarget.pos.x;
+			new SigmaDestructionRayProj2(
+					spawnPos, 1, 0, character, player,
+					player.getNextActorNetId(), rpc: true
+				);
+		}
+
+		if (maverick.isAnimOver()) {
+			maverick.changeToIdleOrFall();
+		}
+	}
+}
+
+
+
+
+public class SigmaDestrucionRayStateXtreme : CharState {
+	int state;
+	Point poi;
+	public SigmaDestrucionRayStateXtreme() : base("angry_thunder_start") {
+		superArmor = true;
+	
+	}
+
+
+
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+		character.playSound("ching", sendRpc: true);
+		new GigaCrushBackwall(character.pos, character);
+		new HitStop(character.pos, player, player.getNextActorNetId(), 
+		player.ownedByLocalPlayer, overrideTime: 0.3f, sendRpc: true);
+	}
+
+	public override void update() {
+		base.update();
+		if (player == null) return;
+		var maverick = character;
+		if (state == 0 && maverick.getFirstPOI() != null) {
+			state++;
+			poi = maverick.getFirstPOIOrDefault();
+			new WolfSigmaBeam(new TriadThunder(), poi.addxy(0, -130), maverick.xDir, 1, 1, player, player.getNextActorNetId(), rpc: true);
+		}
+
+		if (state == 1 && maverick.frameIndex == 5) {
+			state++;
+			var spawnPos = poi.addxy(50 * maverick.xDir, -120);
+			var closestTarget = Global.level.getClosestTarget(poi, player.alliance, true, aMaxDist: 1050);
+			if (closestTarget != null) spawnPos.x = closestTarget.pos.x;
+			new SigmaDestructionRayProj2(
+					spawnPos, 1, 0, character, player,
+					player.getNextActorNetId(), rpc: true
+				);
+		}
+
+		if (state == 2 && maverick.frameIndex == 8) {
+			state++;
+			var spawnPos = poi.addxy(-50 * maverick.xDir, -120);
+			var closestTarget = Global.level.getClosestTarget(poi, player.alliance, true, aMaxDist: 1000);
+			if (closestTarget != null) spawnPos.x = closestTarget.pos.x;
+			character.playSound("overdriveoShoot2", sendRpc: true);
+			new SigmaDestructionRayProj2(
+					spawnPos, 1, 0, character, player,
+					player.getNextActorNetId(), rpc: true
+				);
+			Global.level.delayedActions.Add(new DelayedAction(() => {
+				var closestTarget = Global.level.getClosestTarget(poi, player.alliance, true, aMaxDist: 450);
+				if (closestTarget != null) spawnPos.x = closestTarget.pos.x;
+				character.playSound("overdriveoShoot2", sendRpc: true);
+				new SigmaDestructionRayProj2(
+					spawnPos, 1, 0, character, player,
+					player.getNextActorNetId(), rpc: true
+				);
+			
+				}, 0.5f));
+			Global.level.delayedActions.Add(new DelayedAction(() => {
+				var closestTarget = Global.level.getClosestTarget(poi, player.alliance, true, aMaxDist: 450);
+				if (closestTarget != null) spawnPos.x = closestTarget.pos.x;
+				character.playSound("overdriveoShoot2", sendRpc: true);
+				new SigmaDestructionRayProj2(
+					spawnPos, 1, 0, character, player,
+					player.getNextActorNetId(), rpc: true
+				);
+			
+				}, 0.5f));
+			Global.level.delayedActions.Add(new DelayedAction(() => {
+				character.playSound("overdriveoShoot2", sendRpc: true);
+				var closestTarget = Global.level.getClosestTarget(poi, player.alliance, true, aMaxDist: 450);
+			if (closestTarget != null) spawnPos.x = closestTarget.pos.x;
+				new SigmaDestructionRayProj2(
+					spawnPos, 1, 0, character, player,
+					player.getNextActorNetId(), rpc: true
+				);
+			
+				}, 0.8f));
+			Global.level.delayedActions.Add(new DelayedAction(() => {
+				character.playSound("overdriveoShoot2", sendRpc: true);
+				var closestTarget = Global.level.getClosestTarget(poi, player.alliance, true, aMaxDist: 450);
+				if (closestTarget != null) spawnPos.x = closestTarget.pos.x;
+				new SigmaDestructionRayProj2(
+					spawnPos, 1, 0, character, player,
+					player.getNextActorNetId(), rpc: true
+				);
+			
+				}, 0.8f));
+		}
+
+		
+
+		if (maverick.isAnimOver()) {
+			maverick.changeToIdleOrFall();
+		}
+	}
+}
+
+
+
 
 public class SigmaUpDownSlashState : CharState {
 	bool isUp;

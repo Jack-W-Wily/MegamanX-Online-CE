@@ -39,6 +39,9 @@ public class SoldierX1 : Maverick {
 		spriteFrameToSounds["neutralra_run/2"] = "ridewalk";
 		spriteFrameToSounds["neutralra_run/6"] = "ridewalk2";
 
+		spriteFrameToSounds["enemy_ra_run/2"] = "ridewalk";
+		spriteFrameToSounds["enemy_ra_run/6"] = "ridewalk2";
+
 		spriteFrameToSounds["enemy_soldier_run/2"] = "run";
 		spriteFrameToSounds["enemy_soldier_run/6"] = "run";
 
@@ -46,7 +49,8 @@ public class SoldierX1 : Maverick {
 		spriteFrameToSounds["enemy_charger_soldier_run/6"] = "run";
 
 		armorClass = ArmorClass.Light;
-		height = 24;
+		
+		height = 30;
 	}
 
 
@@ -93,7 +97,20 @@ public class SoldierX1 : Maverick {
 	public override void update() {
 		base.update();
 
-		if (isRideArmor && health > 0){
+		if (isGunner) {
+			if (sprite.name == "enemy_soldier_shoot" && !sprite.name.Contains("shoot2")) {
+				state.sprite = "enemy_soldier_shoot2";	
+				changeSpriteFromName("enemy_soldier_shoot2", true);
+			}
+		}
+		if (isRideArmor || isRideArmor2) {
+			height = 54;
+		} else {
+			height = 30;
+		}
+
+		
+		if ((isRideArmor || isRideArmor2) && health > 0){
 		ridesprite.visible = true;
 		} else {
 		ridesprite.visible = false;
@@ -101,11 +118,18 @@ public class SoldierX1 : Maverick {
 		ridesprite.update();
 
 
-		if (!LostVeicle && (isBiker || isDriver) && sprite.name.Contains("grabbed")) {
+
+		if (isBiker) {
+			vel.x += 0.25f * xDir;
+		}
+		if (isDriver) {
+			vel.x += 0.1f * xDir;
+		}
+		if (!LostVeicle && (isBiker || isDriver || isShielder) && sprite.name.Contains("grabbed")) {
 			
 			isDriver = false;
 			LostVeicle = true;
-
+			isShielder = false;
 			if (isBiker) {
 			playSound("rcExplode");
 			Anim.createGibEffect("ridechaser_piece", getCenterPos(), netOwner, GibPattern.Radial);
@@ -114,11 +138,12 @@ public class SoldierX1 : Maverick {
 			}
 		} 
 
-		if (!LostVeicle && (isBiker || isDriver) && health < 4 && Options.main.Difficulty > 1) {
+		if (!LostVeicle && (isBiker || isDriver || isShielder) && health < 4 && Options.main.Difficulty > 1 ) {
 			health = 10;
 			
 			isDriver = false;
 			LostVeicle = true;
+			isShielder = false;
 			new ExplodeDieEffect(player ?? netOwner, getCenterPos(), getCenterPos(), "empty", 1, zIndex, false, 35, 0.5f, false);
 			playSound("rcExplode");
 			if (isBiker) {
@@ -129,6 +154,10 @@ public class SoldierX1 : Maverick {
 			}
 			changeState(new MJumpStart(), true);
 		}
+
+
+
+		
 
 		if (!LostVeicle && isCharger && health < 4 && Options.main.Difficulty > 0) {
 			health = 10;
@@ -154,10 +183,20 @@ public class SoldierX1 : Maverick {
 			changeState(new MJumpStart(), true);
 		}
 
+		if (isRideArmor2 && health < 4 && Options.main.Difficulty > 0) {
+			health = 15;
+			isRideArmor2 = false;
+			isShielder = true;
+			playSound("rcExplode");
+			new ExplodeDieEffect(player ?? netOwner, getCenterPos(), getCenterPos(), "empty", 1, zIndex, false, 35, 0.5f, false);
+			
+			changeState(new MJumpStart(), true);
+		}
+
 
 		if (!healthvalueOnce) {
 			healthvalueOnce = true;
-			if (isRideArmor){
+			if (isRideArmor || isRideArmor2 || isShielder){
 			health = 20;
 			} 
 			else if (isCharger){
@@ -187,10 +226,26 @@ public class SoldierX1 : Maverick {
 
 	public bool isRideArmor;
 
+	public bool isRideArmor2;
+
+	public bool isGunner;
+
+	public bool isShielder;
+
 	public override string getMaverickPrefix() {
 		if (isRideArmor) {
 			return "neutralra";
 		}
+		
+		if (isRideArmor2) {
+			return "enemy_ra";
+		}
+
+		if (isShielder) {
+			return "enemy_soldier_shield";
+		}
+
+
 		if (isCharger) {
 			return "enemy_charger_soldier";
 		}
@@ -249,6 +304,33 @@ public class SoldierX1 : Maverick {
 
 
 	
+	public MaverickState getShootStateGunner(bool isAI) {
+		var mshoot = new MShoot2((Point pos, int xDir) => {
+			new FakeZeroBusterProj(
+				pos, xDir, this, player.getNextActorNetId(), sendRpc: true
+			);
+		}, "busterX2");
+		if (isAI) {
+			mshoot.consecutiveData = new MaverickStateConsecutiveData(0, 4, 0.001f);
+		}
+		return mshoot;
+	}
+
+
+
+	public MaverickState getShootStateMech(bool isAI) {
+		var mshoot = new MShoot((Point pos, int xDir) => {
+				new MechMissileProj(new MechMissileWeapon(), pos, xDir, sprite.name.Contains("down"), player, player.getNextActorNetId(), rpc: true);
+				
+		}, "torpedo");
+		if (isAI) {
+			mshoot.consecutiveData = new MaverickStateConsecutiveData(0, 4, 0.001f);
+		}
+		return mshoot;
+	}
+
+
+	
 	public MaverickState getShootState2(bool isAI) {
 		var mshoot = new MShoot((Point pos, int xDir) => {
 			new FakeZeroBuster2Proj(
@@ -260,6 +342,34 @@ public class SoldierX1 : Maverick {
 		}
 		return mshoot;
 	}
+
+
+	public MaverickState getShootStateGranade(bool isAI) {
+		var mshoot = new MShoot((Point pos, int xDir) => {
+			new VileBombProj(
+			pos, xDir, 0, this, player,
+				player.getNextActorNetId(), rpc: true);
+		}, "throwAxe");
+		if (isAI) {
+			mshoot.consecutiveData = new MaverickStateConsecutiveData(0, 4, 0.001f);
+		}
+		return mshoot;
+	}
+
+	public MaverickState getShootStateGranade2(bool isAI) {
+		var mshoot = new MShoot((Point pos, int xDir) => {
+			new BumptyBoomProj(new ExplosiveRound(),
+			pos, xDir,  player,
+				player.getNextActorNetId(), rpc: true);
+		}, "throwAxe");
+		if (isAI) {
+			mshoot.consecutiveData = new MaverickStateConsecutiveData(0, 4, 0.001f);
+		}
+		return mshoot;
+	}
+
+
+
 
 
 	public override MaverickState[] strikerStates() {
@@ -276,7 +386,7 @@ public class SoldierX1 : Maverick {
 		var mshoot = state;
 		   
 		if (Options.main.Difficulty > 1) {
-			if (isCharger || isRideArmor){
+			if (isCharger || isRideArmor || isRideArmor2){
 			mshoot = new KastStompState();
 			} 
 		} else {
@@ -317,6 +427,13 @@ public class SoldierX1 : Maverick {
 			new VelGPounceStartState(),
 			];
 		}
+		if (isRideArmor2) {
+			return [
+			new GenericWCUTRunStateM(),
+			new GenericDashStateMaverick(),
+			getShootStateMech(false)
+			];
+		}
 		else if (isBiker) {
 			return [
 			new GenericDashStateMaverick(),
@@ -331,6 +448,24 @@ public class SoldierX1 : Maverick {
 			new SparkMPunchState()
 		];
 		}
+		else if (isGunner) {
+			return [
+			new GenericWCUTRunStateM(),
+			new GenericDashStateMaverick(),
+			getShootStateGunner(false),
+			getShootStateGunner(true)
+		];
+		}
+
+		else if (isShielder) {
+			return [
+			
+			getShootStateGranade(false),
+			getShootStateGranade2(false)
+		];
+		}
+
+
 		else {
 		return [
 			new GenericWCUTRunStateM(),
@@ -348,6 +483,8 @@ public class SoldierX1 : Maverick {
 		None = -1,
 		Pounce,
 		DashPunch,
+
+		Shield,
 	}
 
 	// This can run on both owners and non-owners. So data used must be in sync.
@@ -362,6 +499,7 @@ public class SoldierX1 : Maverick {
 			"enemy_biker_soldier_dash" => MeleeIds.DashPunch,
 			"enemy_charger_soldier_punch" => MeleeIds.Pounce,
 			"enemy_charger_soldier_dash_punch" => MeleeIds.DashPunch,
+			"enemy_soldier_shield_idle" or "enemy_charger_soldier_run"  => MeleeIds.Shield,
 			_ => MeleeIds.None
 		});
 	}
@@ -376,6 +514,10 @@ public class SoldierX1 : Maverick {
 			MeleeIds.DashPunch => new GenericMeleeProj(
 				meleeWeapon, pos, ProjIds.HeavyPush, player,
 				3, 0, addToLevel: addToLevel , hitSound : "kofhtsnd_knock1"
+			),
+			MeleeIds.Shield => new GenericMeleeProj(
+				meleeWeapon, pos, ProjIds.SigmaSwordBlock, player,
+				0, 0, addToLevel: addToLevel , isShield: true
 			),
 			_ => null
 		};

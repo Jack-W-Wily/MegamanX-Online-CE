@@ -13,11 +13,9 @@ using SFML.Graphics;
 // To make sure most things work without you having errors when you want to use Math for example
 
 namespace MMXOnline;
-//olá -RMS
-//Saudações - Jakkus
-//Minhas saudações - Kazen
 
-public class BossClaudioEX : Character {
+
+public class BossStag : Character {
 
 	
 
@@ -27,13 +25,17 @@ public class BossClaudioEX : Character {
 
 	public bool canSpecialCancel = false;
 
-
-	public BossClaudioEX(
-		Player player, float x, float y, int xDir, bool isVisible,
-		ushort? netId, bool ownedByLocalPlayer, bool isWarpIn = false,
-		bool isRevive = true, int? heartTanks = null, bool isATrans = false
+	
+	public Weapon uppercutWeapon;
+	public Sprite antler;
+	public Sprite antlerDown;
+	public Sprite antlerSide;
+	public BossStag(
+		Player player, float x, float y, int xDir,
+		bool isVisible, ushort? netId, bool ownedByLocalPlayer,
+		bool isWarpIn = true
 		) : base( // Make sure it looks exactly like this
-		player, x, y, xDir, isVisible, netId, ownedByLocalPlayer, isWarpIn, heartTanks, isATrans) {
+		player, x, y, xDir, isVisible, netId, ownedByLocalPlayer, isWarpIn) {
 
 
 		charId = CharIds.BossClaudio;
@@ -41,22 +43,24 @@ public class BossClaudioEX : Character {
 
 
 		if (charState is WarpIn) player.superAmmo = 0;
-
-		spriteFrameToSounds["claudio_jump_start/2"] = "zerosaberx3";
-
-		spriteFrameToSounds["claudio_trippleslash/1"] = "saber1";
-		spriteFrameToSounds["claudio_trippleslash/8"] = "saber2";
-		spriteFrameToSounds["claudio_trippleslash/17"] = "saber3";
-
-		spriteFrameToSounds["claudio_air_raid/1"] = "saber1";
-		spriteFrameToSounds["claudio_air_raid/8"] = "saber2";
-		spriteFrameToSounds["claudio_air_raid/17"] = "saber3";
-		spriteFrameToSounds["claudio_air_raid/27"] = "saber2";
-		spriteFrameToSounds["claudio_air_raid/33"] = "saber3";
-		spriteFrameToSounds["claudio_air_raid/36"] = "saber2";
+		uppercutWeapon = new Weapon(WeaponIds.FStagGeneric, 144, new Damager(player, 0, 0, 0));
+		antler = new Sprite("fstag_antler");
+		antlerDown = new Sprite("fstag_antler_down");
+		antlerSide = new Sprite("fstag_antler_side");
+		spriteFrameToSounds["fstag_run/2"] = "run";
+		spriteFrameToSounds["fstag_run/6"] = "run";
 		isWCUTBoss = true;
 	}
 
+	public override int getMaxHealth() {
+		if (Options.main.Difficulty == 2) {
+		return MathInt.Ceiling(Player.getModifiedHealth(52) * Player.getHpMod());
+		} 
+		if (Options.main.Difficulty == 1) {
+		return MathInt.Ceiling(Player.getModifiedHealth(42) * Player.getHpMod());
+		} 
+		return MathInt.Ceiling(Player.getModifiedHealth(32) * Player.getHpMod());
+	}
 
 
 	// NormalCTRL: is for you to add moves that your new Character that he can do while
@@ -72,7 +76,8 @@ public class BossClaudioEX : Character {
 		return base.normalCtrl();
 	}
 
-
+	public override CharState getJumpState() => new BossJumpStart();
+	
 	// AttackCtrl: is for you to add moves to your character that he can only perform
 	// While the attackCtrl flag is active in a charstate and is conventionally where you add attacks
 	public override bool attackCtrl() {
@@ -84,27 +89,45 @@ public class BossClaudioEX : Character {
 	}
 
 
-	public override int getMaxHealth() {
-		if (Options.main.Difficulty == 2) {
-		return MathInt.Ceiling(Player.getModifiedHealth(52) * Player.getHpMod());
-		} 
-		if (Options.main.Difficulty == 1) {
-		return MathInt.Ceiling(Player.getModifiedHealth(42) * Player.getHpMod());
-		} 
-		return MathInt.Ceiling(Player.getModifiedHealth(32) * Player.getHpMod());
-	}
 
-	public override CharState getJumpState() => new BossJumpStart();
+
+	
+	public bool phase1Theme;
+
+	public bool phase2Theme;
+	public bool phase3Theme;
+
+
+
 	public override void update() {
 		base.update();
-		if (charState is Dash or AirDash && player.health < 10) {
-			charState.specialId = SpecialStateIds.AxlRoll;
-		}
 
 
-		if (charState is ClaudioGroundPunchState) {
-			changeState(new ClaudioTriadThungerState(), true);
+		if (health > 10 && !phase1Theme && bonusHealth < 1){
+					phase1Theme = true;
+				Global.level.StartBossMusicX8();
+				//addMusicSource("Xvs8Generals_BossX1", getCenterPos(), true);
+		} 
+
+
+		if (isUnderwater()) {
+			antler.visible = false;
+			antlerDown.visible = false;
+			antlerSide.visible = false;
+		} else {
+			antler.visible = true;
+			antlerDown.visible = true;
+			antlerSide.visible = true;
 		}
+
+		antler.update();
+		antlerDown.update();
+		antlerSide.update();
+
+	
+		Helpers.decrementTime(ref overDriveTimer);
+		Helpers.decrementTime(ref ShikiYamiBaraiCD);
+		
 
 		// Charge and release charge logic.
 		chargeLogic(shoot);
@@ -145,7 +168,7 @@ public class BossClaudioEX : Character {
 	
 
 	public override bool canDash() {
-		return true;
+		return false;
 	}
 
 	public override bool canWallClimb() {
@@ -153,10 +176,8 @@ public class BossClaudioEX : Character {
 	}
 
 	public override string getSprite(string spriteName) {
-		return "claudio_" + spriteName;
-		// NOTE: your character needs at bare minimum
-		// _idle.json, _warp_in.json and _warp_beam.json in order to
-		// work or else the game will crash when he Spawns
+		return "fstag_" + spriteName;
+
 	}
 
 
@@ -173,12 +194,10 @@ public class BossClaudioEX : Character {
 		Rising,
 		FireWave,
 
-		Launcher,
-
 		DashSlash, 
+		
 		TrippleBusterSlash,
 
-		airRaid,
 		
 	}
 
@@ -188,14 +207,13 @@ public class BossClaudioEX : Character {
 	public override int getHitboxMeleeId(Collider hitbox) {
 		return (int)(sprite.name switch {
 			"kr_block"  /*referenced sprite*/ => MeleeIds.Blocking, /*melee ID related to said sprite*/
-			"claudio_chargeslash"  => MeleeIds.DashSlash,
-			"claudio_trippleslash" => MeleeIds.TrippleSlash,
+			"fstag_orochinagi_end"  => MeleeIds.DashSlash,
+			"fstag_punch" => MeleeIds.TrippleSlash,
 			"claudio_shoot2" => MeleeIds.TrippleBusterSlash,
-			"claudio_air_raid" => MeleeIds.TrippleBusterSlash,
 			"claudio_dash" => MeleeIds.Rising,
-			"claudio_rising" => MeleeIds.Rising,
-			 "claudio_jump"  => MeleeIds.airRaid,
-			"claudio_ground_punch" or "claudio_dash_end"  => MeleeIds.Launcher,
+			"fstag_dash_grab" => MeleeIds.Grab,
+			"fstag_orochinagi_start"  or  "fstag_wall_dash" => MeleeIds.Rising,
+			
 
 			_ => MeleeIds.None
 		});
@@ -225,22 +243,15 @@ public class BossClaudioEX : Character {
 				ShouldClang: false,// this propety makes it so your move clangs in contact shield type hitboxes
 				isZSaberEffect: false,// adds the Zsaber slashing effect
 				addToLevel: addToLevel // make sure this is always active like this or your projectile won't work
+				, hitspark : "empty"
 			),
 
-			(int)MeleeIds.Launcher => new GenericMeleeProj(
-				new KRMelee(), projPos, ProjIds.BurensenEND, player,
+			(int)MeleeIds.Grab => new GenericMeleeProj(
+				new KRMelee(), projPos, ProjIds.ForceGrabState, player,
 				 3,0,10, isReflectShield: false,
 				ShouldClang: false, isZSaberEffect: false,
 				addToLevel: addToLevel
 			),
-
-			(int)MeleeIds.airRaid => new GenericMeleeProj(
-				new KRMelee(), projPos, ProjIds.VileAirRaidStart, player,
-				 0,0,10, isReflectShield: false,
-				ShouldClang: false, isZSaberEffect: false,
-				addToLevel: addToLevel
-			),
-
 			(int)MeleeIds.TrippleSlash => new GenericMeleeProj(
 				new KRMelee(), projPos, ProjIds.X6Saber, player,
 				 3,30,10, isReflectShield: false,
@@ -248,11 +259,11 @@ public class BossClaudioEX : Character {
 				addToLevel: addToLevel
 			),
 			(int)MeleeIds.Rising => new GenericMeleeProj(
-				new KRMelee(), projPos, ProjIds.BlockableLaunch, player,
+				new KRMelee(), projPos, ProjIds.X6Saber, player,
 				 2,30,10, isReflectShield: false,
 				clashTier: ClashTier.Weak, isZSaberEffect: false,
 				isJuggleProjectile:  true,
-				addToLevel: addToLevel, hitspark : "empty"
+				addToLevel: addToLevel
 			),
 			(int)MeleeIds.TrippleBusterSlash => new GenericMeleeProj(
 				new KRMelee(), projPos, ProjIds.X6Saber, player,
@@ -271,6 +282,7 @@ public class BossClaudioEX : Character {
 		};
 		return proj;
 	}
+
 
 
 	// Ammo section
@@ -335,7 +347,6 @@ public class BossClaudioEX : Character {
 	public void shoot(int chargeLevel) {
 
 
-		
 		if (chargeLevel >= 1) {
 			stopCharge();
 		}
@@ -384,6 +395,11 @@ public class BossClaudioEX : Character {
 	}
 
 
+		public override float getJumpPower() {
+		float jumpModifier = 3;
+	
+		return jumpModifier + base.getJumpPower();
+	}
 
 
 
@@ -409,27 +425,7 @@ public class BossClaudioEX : Character {
 	public override void render(float x, float y) {
 		addRenderEffect(RenderEffectType.SpeedDevilTrail);
 		// For drawing the growing aura that LastStand and Eigengrau Zero uses.
-		if (visible && bonusHealth == 0) {
-			// Position to draw the sprite to.
-			float auraSize = 1 + omegaAura.twitch + omegaAura.grow;
-			float drawX = pos.x + x + (float)xDir * currentFrame.offset.x * auraSize;
-			float drawY = pos.y + y + (float)yDir * currentFrame.offset.y * auraSize + 1;
-
-			float auraAlpha = 0.75f;
-			
-			// Draw aura.
-			Global.sprites[sprite.name].draw(
-				sprite.frameIndex,
-				drawX, drawY,
-				xDir, yDir,
-				null, auraAlpha,
-				auraSize,
-				auraSize,
-				zIndex - 1,
-				player.omegaAuraShader
-			);
-			updateOmegaAura();
-		}
+		
 
 
 	
@@ -446,8 +442,8 @@ public class BossClaudioEX : Character {
 		int Vattack = Helpers.randomRange(1, 7);
 		Helpers.decrementFrames(ref AIHellBarrageCD);
 		bool isTargetInAir = pos.y > target?.pos.y - 20;
-		bool isTargetClose = target?.getCenterPos().distanceTo(getCenterPos()) < 70;
-		bool isWishinRangedMoves = target?.getCenterPos().distanceTo(getCenterPos()) < 200;
+		bool isTargetClose = target?.getCenterPos().distanceTo(getCenterPos()) < 50;
+		bool isWishinRangedMoves = target?.getCenterPos().distanceTo(getCenterPos()) < 220;
 		bool isFacingTarget = (pos.x < target?.pos.x && xDir == 1) || (pos.x >= target?.pos.x && xDir == -1);
 		if (Global.level.is1v1()) {
 			isBoss = true;
@@ -455,93 +451,82 @@ public class BossClaudioEX : Character {
 		if (isBoss) {
 			player.superAmmo = player.superMaxAmmo;
 		}
+		if (charState is Dash) {
+			changeState(new BFStagDashChargeState());
+		}
+		if (charState is AirDash ) {
+			changeState(new BFStagWallDashState());
+		}
 
+		if (charState is WallKick) {
+			changeState(new BFStagWallDashState2());
+		}
 		
 
 			if (!charState.isGrabbedState && !player.isDead && !isInvulnerableAttack()
-						&& aiAttackCooldown <= 0 && charState.attackCtrl) {
+					&& aiAttackCooldown <= 0 && charState.attackCtrl) {
 
-				if (isTargetClose && grounded) {
-					switch (Vattack) {
-						case 1 when isFacingTarget:
-						changeState(new ClaudioTrppleSlash());					
-							break;
-						case 2 when isFacingTarget:
-							changeState(new ClaudioTrppleSlash());	
-							break;
-						case 3 when isFacingTarget:
-							changeState(new ClaudioChargedSlash());	
-							break;
-						case 4 when isFacingTarget:
-							changeState(new ClaudioRising());	
-							break;
-						case 5 when isFacingTarget:
-							changeState(new ClaudioTriadThungerState());	
-							break;
-						case 6 when isFacingTarget:
-							changeState(new ClaudioDashPrepare());	
-							break;
-						case 7 when isFacingTarget:
-							changeState(new WSpongeLightningStateClaudio());	
-							break;
-					}
-				}
-
-				
-
-				if (!isTargetClose && grounded && isWishinRangedMoves) {
-					switch (Vattack) {
-						case 1 when isFacingTarget:
-						changeState(new ClaudioShingetsurin());					
-							break;
-						case 2 when isFacingTarget:
-							changeState(new ClaudioTrippleBuster());	
-							break;
-						case 3 when isFacingTarget:
-							if (bonusHealth > 0){
-							changeState(new ClaudioFWave());
-							} else {
-							if (Options.main.Difficulty > 1){
-								if (Helpers.randomRange(0,1) == 1){
-								changeState(new BFlameMInfernoCharge());
-								}else {changeState(new WSpongeLightningStateClaudioXtreme());}
-							} else {
-								if (Helpers.randomRange(0,1) == 1){
-								changeState(new ClaudioFWave());
-								}else {changeState(new WSpongeLightningStateClaudio());}
-							}
-
-							}
-							break;
-						case 4 when isFacingTarget:
-							changeState(new ClaudioRising());	
-							break;
-						case 5 when isFacingTarget:
-							changeState(new FishFang());
-							break;
-						case 6 when isFacingTarget:
-							changeState(new ClaudioDashPrepare());	
-							break;
-						case 7 when isFacingTarget:
-							changeState(new ClaudioTrippleBuster());	
-							break;
-					}
-				}
-
-				if (Options.main.Difficulty > 0){
-					if (bonusHealth > 0){
-					aiAttackCooldown = Helpers.randomRange(30, 60);
-					} else {
-					aiAttackCooldown = Helpers.randomRange(0, 30);
-					}
-				} else {
-				if (bonusHealth > 0){
-					aiAttackCooldown = Helpers.randomRange(60, 120);
-					} else {
-					aiAttackCooldown = 50;
-					}
+			if (isTargetClose) {
+				switch (Vattack) {
+					case 1 when isFacingTarget:
+						changeState(new BFStagDashChargeState());
+						break;
+					case 2 when isFacingTarget:
+						changeState(new BFStagGrabState(false));
+						break;
+					case 3 when isFacingTarget:
+						changeState(new BFStagGrabState(true));
+						break;
+					case 4 when isFacingTarget:
+						changeState(new BFStagDashState(0.1f));
+						break;
+					case 5 when isFacingTarget:
+						changeState(new BFStagOrochinagi());
+						break;
+					case 6 when isFacingTarget:
+						changeState(new BFStagShoot(false));
+						break;
+					case 7 when isFacingTarget && bonusHealth == 0:
+						changeState(new BFStagOrochinagiCharge());
+						if (bossIframes == 0)addHealth(5);
+						break;
 				}
 			}
+
+
+
+			if (!isTargetClose && isWishinRangedMoves) {
+				switch (Vattack) {
+					case 1 when isFacingTarget:
+						changeState(new BFStagGrabState(true));
+						break;
+					case 2 when isFacingTarget:
+						changeState(new BFStagDashChargeState());
+						break;
+					case 3 when isFacingTarget:
+						changeState(new BFStagDashChargeState());
+						break;
+					case 4 when isFacingTarget:
+						changeState(new BFStagShoot(false));
+						break;
+					case 5 when isFacingTarget:
+						changeState(new Taunt());
+						if (bossIframes == 0)addHealth(5);
+						break;
+					case 6 when isFacingTarget:
+						changeState(new BFStagShoot(true));
+						break;
+					case 7 when isFacingTarget:
+						changeState(new BFStagDashChargeState());
+						break;
+				}
+			}
+			if (bonusHealth > 0) {
+				aiAttackCooldown = Helpers.randomRange(60, 120);
+			} else {
+				aiAttackCooldown = Helpers.randomRange(30, 60);
+			}
+		}
 
 			
 	
@@ -565,7 +550,7 @@ public class BossClaudioEX : Character {
 					if (grounded) {
 						if (aiDodgeCD == 0 && !isDashing) {
 							changeState(new BossGuard());	
-								aiDodgeCD = 300;
+								aiDodgeCD = Helpers.randomRange(100, 220);
 							
 						}
 					} 

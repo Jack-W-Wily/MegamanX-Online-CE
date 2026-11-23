@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
@@ -145,7 +146,7 @@ public partial class Player {
 
 	public bool isZain { get { return charNum == (int)CharIds.Zain; } }
 
-	public bool isDynamo { get { return charNum == (int)CharIds.Dynamo; } }
+	public bool isDynamo { get { return charNum == (int)CharIds.Dynamo;  } }
 
 	public bool isIris { get { return charNum == (int)CharIds.Iris; } }
 
@@ -305,6 +306,9 @@ public partial class Player {
 		}
 	}
 
+
+	public int Keys;
+
 	public bool isSpectator {
 		get {
 			if (Global.serverClient == null) return isOfflineSpectator;
@@ -458,6 +462,11 @@ public partial class Player {
 
 	public ShaderWrapper sigmaPal2 = Helpers.cloneGenericPaletteShader("sigmaPal2");
 	
+
+	public ShaderWrapper dogPalleteBlue = Helpers.cloneGenericPaletteShader("dogPalleteBlue");
+	public ShaderWrapper dogPalleteRed = Helpers.cloneGenericPaletteShader("dogPalleteRed");
+
+
 	public ShaderWrapper zeroAzPaletteShader = Helpers.cloneGenericPaletteShader("paletteAwakenedZero");
 	public ShaderWrapper axlPaletteShader = Helpers.cloneShaderSafe("hyperaxl");
 	public ShaderWrapper viralSigmaShader = Helpers.cloneShaderSafe("viralsigma");
@@ -1034,7 +1043,7 @@ public partial class Player {
 			if (canReviveSigma(out var spawnPoint, 2) &&
 				(input.isPressed(Control.Special2, this) ||
 				Global.level.isHyper1v1() ||
-				Global.shouldAiAutoRevive
+				Global.shouldAiAutoRevive || character is BossSigmaX1
 			)
 			) {
 				reviveSigma(loadout.sigmaLoadout.sigmaForm , spawnPoint);
@@ -1111,7 +1120,11 @@ public partial class Player {
 
 	public bool eliminated() {
 		if (Global.level.gameMode is Elimination or TeamElimination or Arena) {
-			if (!isSpectator && (deaths >= Global.level.gameMode.playingTo || (Global.level.isNon1v1Elimination() && serverPlayer?.joinedLate == true))) {
+			if (!isSpectator && (deaths >= Global.level.gameMode.playingTo && character is not BossSigmaX1
+			
+			
+			
+			|| (Global.level.isNon1v1Elimination() && serverPlayer?.joinedLate == true))) {
 				return true;
 			}
 		}
@@ -1197,6 +1210,8 @@ public partial class Player {
 
 
 
+
+	
 	public Character? spawnCharAtPoint(
 		int spawnCharNum, byte[] extraData,
 		Point pos, int xDir, ushort charNetId, bool sendRpc,
@@ -1250,40 +1265,113 @@ public partial class Player {
 		// Bosses
 
 		int htCount = heartTanks;
+        Point? bossSpawnPos = null;
+
+		if (Global.level.goal != null && Global.level.goal.pos != null) {
+			bossSpawnPos = Global.level.goal.pos;
+		} else {
+			bossSpawnPos = pos;
+		}
+		
 
 
 		if (isAI && Global.level.levelData.name == "redandblue_vs_purple_1v1" && charNum >= 0 && isAI) {
 			charNum = (int)CharIds.BossMMaverick;
 			newChar = new FinalVava(
-			this, pos.x, pos.y, xDir,
+			this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 			false, charNetId, ownedByLocalPlayer
 		);
 		} else if (isAI && Global.level.levelData.name == "dopplerlab_1v1" && charNum >= 0 && isAI) {
 			charNum = (int)CharIds.BossMMaverick;
 			newChar = new Vava2Goliath(
-			this, pos.x, pos.y, xDir,
+			this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 			false, charNetId, ownedByLocalPlayer
 		);
 		} else if (isAI && Global.level.levelData.name == "junkfactory_1v1" && charNum >= 0 && isAI) {
 			charNum = (int)CharIds.BossMMaverick;
 			newChar = new MysteriousMaverick(
-			this, pos.x, pos.y, xDir,
+			this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 			false, charNetId, ownedByLocalPlayer
 		);
 		} else if (isAI && Global.level.levelData.name == "zerovirus_1v1" && charNum >= 0 && isAI) {
 			charNum = (int)CharIds.Sigma;
 			newChar = new ZeroMID(
-				this, pos.x, pos.y, xDir,
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 				false, charNetId, ownedByLocalPlayer
 			);
 
-		} else if (isAI &&
+		} 
+		
+		else if (isAI && Global.level.goal != null && Global.level.goal.name == "Nothing"
+		 && charNum >= 0) {
+			charNum = (int)CharIds.Sigma;
+			newChar = new NothingChar(
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
+				false, charNetId, ownedByLocalPlayer
+			);
+		
+		}
+		
+		else if (isAI &&
+		Global.level.goal != null 
+		&& Global.level.goal.name == "BossDynamoLv1"
+		&& charNum >= 0
+		
+		|| isAI && Global.level.levelData.name == "vs_dynamo_1v1" && charNum >= 0 && isAI
+		) {
+			charNum = (int)CharIds.Dynamo;
+			newChar = new BossDynamoLV1(
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
+				false, charNetId, ownedByLocalPlayer,
+				isWarpIn: isWarpIn, heartTanks: htCount,
+				isATrans: isNonMain
+			);
+		
+		}
+		else if (isAI &&
+		Global.level.goal != null 
+		&& Global.level.goal.name == "BossDynamoLv2"
+		&& charNum >= 0
+		
+		|| isAI && Global.level.levelData.name == "vs_dynamo2_1v1" && charNum >= 0 && isAI
+		) {
+			charNum = (int)CharIds.Dynamo;
+			newChar = new BossDynamoLV2(
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
+				false, charNetId, ownedByLocalPlayer,
+				isWarpIn: isWarpIn, heartTanks: htCount,
+				isATrans: isNonMain
+			);
+		
+		}
+		else if (isAI &&
+		Global.level.goal != null 
+		&& Global.level.goal.name == "BossDynamoEX"
+		&& charNum >= 0
+		
+		|| isAI && Global.level.levelData.name == "vs_dynamoEX_1v1" && charNum >= 0 && isAI
+		) {
+			charNum = (int)CharIds.Dynamo;
+			newChar = new BossDynamoEX(
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
+				false, charNetId, ownedByLocalPlayer,
+				isWarpIn: isWarpIn, heartTanks: htCount,
+				isATrans: isNonMain
+			);
+		
+		}
+
+
+		else if (isAI &&
 		Global.level.goal != null 
 		&& Global.level.goal.name == "BossClaudio"
-		&& charNum >= 0) {
+		&& charNum >= 0
+		
+		|| isAI && Global.level.levelData.name == "centralcomputer_1v1" 
+		&& charNum >= 0 && isAI) {
 			charNum = (int)CharIds.Sigma;
 			newChar = new BossClaudio(
-				this, Global.level.goal.pos.x, Global.level.goal.pos.y, xDir,
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 				false, charNetId, ownedByLocalPlayer,
 				isWarpIn: isWarpIn, heartTanks: htCount,
 				isATrans: isNonMain
@@ -1292,10 +1380,16 @@ public partial class Player {
 		}else if (isAI &&
 		Global.level.goal != null 
 		&& Global.level.goal.name == "EXClaudio"
-		&& charNum >= 0) {
+		&& charNum >= 0
+		
+		
+		||
+		
+		isAI &&Global.level.levelData.name == "cybermaze_1v1"
+		&& charNum >= 0 && isAI) {
 			charNum = (int)CharIds.Sigma;
 			newChar = new BossClaudioEX(
-				this, Global.level.goal.pos.x, Global.level.goal.pos.y, xDir,
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 				false, charNetId, ownedByLocalPlayer,
 				isWarpIn: isWarpIn, heartTanks: htCount,
 				isATrans: isNonMain
@@ -1303,25 +1397,45 @@ public partial class Player {
 		
 		} else if (isAI &&
 
-		(Global.level.levelData.name == "highway_1v1")
+		isAI &&
+		Global.level.goal != null 
+		&& Global.level.goal.name == "BossVavaX1"
+		&& charNum >= 0
+		)	{
+			charNum = (int)CharIds.Vile;
+			newChar = new VAVA1Boss(
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
+				false, charNetId, ownedByLocalPlayer
+			);
+		}
+		
+		else if (isAI &&
+
+		(isAI &&
+		Global.level.goal != null 
+		&& Global.level.goal.name == "HighwayVAVA"
+		&& charNum >= 0
+		|| 
+		
+		Global.level.levelData.name == "highway_1v1")
 
 		&& charNum >= 0 && isAI) {
 			charNum = (int)CharIds.Vile;
 			newChar = new HighwayVAVA(
-				this, pos.x, pos.y, xDir,
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 				false, charNetId, ownedByLocalPlayer
 			);
 		} else if (isAI && Global.level.levelData.name == "purple_vs_redandblue_1v1" && charNum >= 0 && isAI && this.name == "CPU1") {
 			charNum = (int)CharIds.X;
 			newChar = new RockmanX(
-				this, pos.x, pos.y, xDir,
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 				false, charNetId, ownedByLocalPlayer
 			);
 			
 		} else if (isAI && Global.level.levelData.name == "purple_vs_redandblue_1v1" && charNum >= 0 && isAI && this.name != "CPU1") {
 			charNum = (int)CharIds.Zero;
 			newChar = new PunchyZero(
-				this, pos.x, pos.y, xDir,
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 				false, charNetId, ownedByLocalPlayer
 			);
 			
@@ -1331,82 +1445,96 @@ public partial class Player {
 		else if (isAI && Global.level.levelData.name == "zero_vs_x_1v1" && charNum >= 0 && isAI) {
 			charNum = (int)CharIds.X;
 			newChar = new RockmanX(
-				this, pos.x, pos.y, xDir,
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 				false, charNetId, ownedByLocalPlayer
 			);
-		} else if (isAI && Global.level.levelData.name == "centralcomputer_1v1" 
+		} else if (isAI &&
+		Global.level.goal != null 
+		&& Global.level.goal.name == "CragMan"
+		&& charNum >= 0
+		|| 
+		
+		isAI &&Global.level.levelData.name == "forest_1v1"
 		&& charNum >= 0 && isAI) {
-			charNum = (int)CharIds.BossClaudio;
-			newChar = new BossClaudio(
-				this, pos.x, pos.y, xDir,
-				false, charNetId, ownedByLocalPlayer,
-				isWarpIn: isWarpIn, heartTanks: htCount,
-				isATrans: isNonMain
-			);
-		} else if (isAI &&Global.level.levelData.name == "forest_1v1"
-		&& charNum >= 0 && isAI) {
-			charNum = (int)CharIds.BossClaudio;
+			charNum = (int)CharIds.Sigma;
 			newChar = new BossRockman(
-				this, pos.x, pos.y, xDir,
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 				false, charNetId, ownedByLocalPlayer,
 				isWarpIn: isWarpIn, heartTanks: htCount,
 				isATrans: isNonMain
 			);
-		}else if (isAI &&Global.level.levelData.name == "hunterbase_1v1"
+		}else if (isAI &&
+		Global.level.goal != null 
+		&& Global.level.goal.name == "DaymonBoss"
+		&& charNum >= 0
+		|| 
+		
+		isAI &&Global.level.levelData.name == "hunterbase_1v1"
 		&& charNum >= 0 && isAI) {
 			charNum = (int)CharIds.BossClaudio;
 			newChar = new Daymon(
-				this, pos.x, pos.y, xDir,
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 				false, charNetId, ownedByLocalPlayer,
 				isWarpIn: isWarpIn, heartTanks: htCount,
 				isATrans: isNonMain
 			);
-		} else if (isAI &&Global.level.levelData.name == "cybermaze_1v1"
-		&& charNum >= 0 && isAI) {
-			charNum = (int)CharIds.BossClaudio;
-			newChar = new BossClaudioEX(
-				this, pos.x, pos.y, xDir,
-				false, charNetId, ownedByLocalPlayer,
-				isWarpIn: isWarpIn, heartTanks: htCount,
-				isATrans: isNonMain
-			);
-		} else if (isAI && Global.level.levelData.name == "stag_1v1" && charNum >= 0 && isAI) {
+		} else if (isAI &&
+		Global.level.goal != null 
+		&& Global.level.goal.name == "FlameStagX2"
+		&& charNum >= 0
+		|| isAI && Global.level.levelData.name == "stag_1v1" && charNum >= 0 && isAI) {
 			charNum = (int)CharIds.BossClaudio;
 			newChar = new BossStag(
-				this, pos.x, pos.y, xDir,
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 				false, charNetId, ownedByLocalPlayer
 			);
-		} else if (isAI && Global.level.levelData.name == "factory_1v1" && charNum >= 0 && isAI) {
+		} else if (isAI &&
+		Global.level.goal != null 
+		&& Global.level.goal.name == "BossMammothX1"
+		&& charNum >= 0
+		|| isAI && Global.level.levelData.name == "factory_1v1" && charNum >= 0 && isAI) {
 			charNum = (int)CharIds.BossClaudio;
 			newChar = new BossMammoth(
-				this, pos.x, pos.y, xDir,
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 				false, charNetId, ownedByLocalPlayer
 			);
-		} else if (isAI && Global.level.levelData.name == "vs_zain_1v1" && charNum >= 0 && isAI) {
+		} else if (isAI &&
+		Global.level.goal != null 
+		&& Global.level.goal.name == "ZainBoss"
+		&& charNum >= 0
+		||
+		
+		isAI && Global.level.levelData.name == "vs_zain_1v1" && charNum >= 0 && isAI) {
 			charNum = (int)CharIds.Zain;
 			newChar = new Zain(
-				this, pos.x, pos.y, xDir,
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 				false, charNetId, ownedByLocalPlayer
 			);
 
-		} else if (isAI && Global.level.levelData.name == "sigma4_1v1" && charNum >= 0 && isAI) {
+		} else if (isAI &&
+		Global.level.goal != null 
+		&& Global.level.goal.name == "BossSigmaX1"
+		&& charNum >= 0
+		||
+			isAI && Global.level.levelData.name == "sigma4_1v1" && charNum >= 0 && isAI) {
 			charNum = (int)CharIds.Sigma;
 			newChar = new BossSigmaX1(
-				this, pos.x, pos.y, xDir,
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 				false, charNetId, ownedByLocalPlayer
 			);
 
-		} else if (isAI && Global.level.gameMode is Arena
+		} else if (isAI && (Global.level.gameMode is Arena || Global.level.goal != null && Global.level.goal.name == "EnemySpawner")
 		 &&
 		
 		 charNum >= 0) {
 			charNum = (int)CharIds.Sigma;
 			newChar = new EnemySpawnerChar(
-				this, pos.x, pos.y, xDir,
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 				false, charNetId, ownedByLocalPlayer
 			);
 		
 		}
+
 
 
 
@@ -1479,7 +1607,7 @@ public partial class Player {
 			
 			}
 			else {
-				newChar = new Vile(
+				newChar = new VAVA1(
 				this, pos.x, pos.y, xDir, false, charNetId,
 				ownedByLocalPlayer, mk2VileOverride: mk2VileOverride,
 				isWarpIn: isWarpIn, heartTanks: htCount
@@ -3209,7 +3337,9 @@ public void cleanupDeletedActors() {
 			!lastDeathCanRevive ||
 			character is not BaseSigma { isATrans: false } ||
 			newCharNum != (int)CharIds.Sigma ||
-			currency < reviveSigmaCost ||
+			currency < reviveSigmaCost && character is not BossSigmaX1
+			
+			||
 			lastDeathWasSigmaHyper
 		) {
 			return false;
@@ -3742,6 +3872,15 @@ public void cleanupDeletedActors() {
 
 		}
 	}
+
+
+	public void addKey() {
+		if (Global.serverClient == null) {
+			Keys++;
+		}
+		
+	}
+
 
 
 

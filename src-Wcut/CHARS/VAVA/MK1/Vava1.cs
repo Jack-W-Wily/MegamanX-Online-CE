@@ -463,9 +463,10 @@ public class VAVA1 : Vile {
 			} else if (charState is Crouch) {
 				changeState(new VavaZipZapper(), true);
 			} else {	
-					if (charState is not BlockWCUT) {
+					if (charState is not BlockWCUT && VulcanCD == 0) {
 						vulcanWeapon = new CherryBlast();
 					vulcanWeapon?.vileShoot(this);
+					VulcanCD = 0.11f;
 					
 					}	
 			}

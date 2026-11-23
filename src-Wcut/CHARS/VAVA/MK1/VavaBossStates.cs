@@ -264,6 +264,94 @@ public class ShoulderCannon : CharState {
 			);
 			vile.playSound("risingSpecter", sendRpc: true);
 		}
+			new PeaceOutRollerProj(
+			shootPos, vile.xDir, 1, vile, vile.player,
+			vile.player.getNextActorNetId(), rpc: true
+		);
+
+
+	}
+
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+		vile = character as Vile ?? throw new NullReferenceException();
+
+		if (player.input.isHeld(Control.Left, player) || player.input.isHeld(Control.Right, player)) {
+			exitOnAirborne = true;
+		}
+	}
+}
+
+
+
+
+
+
+
+public class ShoulderCannonPoR : CharState {
+	public Vile vile = null!;
+
+	bool first;
+	bool second;
+	bool third;
+
+	public ShoulderCannonPoR(bool grounded) : base(getSprite(grounded)) {
+		useDashJumpSpeed = true;
+		airMove = true;
+		canJump = true;
+		canStopJump = true;
+		airSprite = "cannon_air";
+		landSprite = "shoulder_cannon";
+	}
+	public static string getSprite(bool grounded) {
+		return grounded ? "shoulder_cannon" : "cannon_air";
+	}
+
+	public override void update() {
+		base.update();
+		if (character.sprite.isAnimOver()) {
+			character.changeToIdleOrFall();
+		}
+
+		if (character.frameIndex == 9 && !first) {
+			shootLogic(vile);
+			first = true;
+		}
+		if (character.frameIndex == 12 && !second) {
+			shootLogic(vile);
+			second = true;
+		}
+		if (character.frameIndex == 15 && !third) {
+			shootLogic(vile);
+			third = true;
+		}
+	}
+
+	public static void shootLogic(Vile vile) {
+		if (vile.sprite.getCurrentFrame().POIs.IsNullOrEmpty()) return;
+		bool isMK2 = vile.isVileMK2;
+		Point? headPosNullable = vile.getVileMK2StunShotPos();
+		if (headPosNullable == null) return;
+		Point shootVel = vile.getVileShootVel(true);
+		Point shootPos = vile.setCannonAim(new Point(shootVel.x, shootVel.y));
+		int xDir = vile.xDir;
+		if (vile.getShootXDir() == -1) {
+			shootVel = new Point(shootVel.x * vile.getShootXDir(), shootVel.y);
+		}
+
+
+		vile.playSound("frontrunner", sendRpc: true);
+		new StunShotProj(
+			shootPos, xDir, MathF.Round(shootVel.byteAngle), vile,
+			vile.player, vile.player.getNextActorNetId(), rpc: true
+		);
+		if (vile.phase2) {
+			new PeaceOutRollerProj(
+			shootPos, vile.xDir, 1, vile, vile.player,
+			vile.player.getNextActorNetId(), rpc: true
+		);
+			vile.playSound("risingSpecter", sendRpc: true);
+		}
 		new VileCannonProj(
 				shootPos, vile.xDir, 0, MathF.Round(shootVel.byteAngle), "vile_mk2_proj",
 			vile, vile.player, vile.player.getNextActorNetId(), rpc: true
@@ -281,6 +369,7 @@ public class ShoulderCannon : CharState {
 		}
 	}
 }
+
 
 
 

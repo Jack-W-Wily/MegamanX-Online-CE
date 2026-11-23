@@ -288,6 +288,10 @@ public class CrackedWall : Actor, IDamagable {
 		if (sprite.name == "ms_door_open" && isAnimOver()) {
 			changeSprite("ms_door_idle", true);
 		}
+
+		if (sprite.name == "ms_locked_door_open" && isAnimOver()) {
+			changeSprite("ms_locked_door_idle", true);
+		}
 		Helpers.decrementTime(ref SpawnEntityCD);
 
 		if (sprite.name.Contains("enemy_spawner") || sprite.name.Contains("boss_camera")) {

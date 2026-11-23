@@ -1260,13 +1260,14 @@ public class HighwayVAVA : Vile {
 							break;
 					}
 				}	
-
-				if (bonusHealth > 0) {
-				aiAttackCooldown = Helpers.randomRange(60, 120);
-				} else {
-					aiAttackCooldown = Helpers.randomRange(30, 60);
-				}
 			}
+					if (Options.main.Difficulty == 2) {
+						aiAttackCooldown = Helpers.randomRange(90, 150);
+					} else if (Options.main.Difficulty == 1) {
+					aiAttackCooldown = Helpers.randomRange(60, 120);
+					} else {
+						aiAttackCooldown = Helpers.randomRange(30, 60);
+					}
 
 			if (charState is VAVAKamae or VKamaeBDash or VKamaeDash && charState.stateTime > 0.2f) {
 				if (Helpers.randomRange(0, 4) == 0) {

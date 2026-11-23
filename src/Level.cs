@@ -518,7 +518,7 @@ public partial class Level {
 					gates.Add(gate);
 				}
 			} else if (objectName == "No Scroll") {
-				if (!server.fixedCamera) {
+				//if (!server.fixedCamera) {
 					var shape = new Shape(points);
 					ScrollFreeDir dir = ScrollFreeDir.None;
 					bool snap = false;
@@ -530,7 +530,7 @@ public partial class Level {
 						if ((string)instance.properties.freeDir == "right") dir = ScrollFreeDir.Right;
 					}
 					noScrolls.Add(new NoScroll(instanceName, shape, dir, snap));
-				}
+				//}
 			} else if (objectName == "Kill Zone") {
 				bool killInvuln = instance.properties.killInvuln ?? false;
 				float? damage = instance.properties.damage;
@@ -722,7 +722,22 @@ public partial class Level {
 							}
 						}
 					}
-				} else if (destructableFlag > 0) {
+				} else if (spriteName != null && spriteName.Contains("key")) {
+					for (int i = 0; i < repeatY; i++) {
+						for (int j = 0; j < repeatX; j++) {
+							Point mapSpritePos = new Point
+							(
+								pos.x + (j * xDir * (repeatXPadding + spriteWidth)),
+								pos.y + (i * yDir * (repeatYPadding + spriteHeight))
+							);
+							var crackedWall =  new KeyPickup(Global.level.mainPlayer, mapSpritePos, Global.level.mainPlayer.getNextActorNetId(), true, sendRpc: true);
+							crackedWall.setzIndex(zIndex);
+						}
+					}
+				}
+				
+				
+				else if (destructableFlag > 0) {
 					for (int i = 0; i < repeatY; i++) {
 						for (int j = 0; j < repeatX; j++) {
 							Point mapSpritePos = new Point
@@ -2971,7 +2986,7 @@ public partial class Level {
 		bool disableVehicles = selectedLevel.name == "st_cybermaze_test" ? Global.quickStartDisableVehiclesTraining : Global.quickStartDisableVehicles;
 		var localServer = new Server(
 			Global.version, null, null, selectedLevel.name, selectedLevel.shortName,
-			gameMode, 1, botCount, selectedLevel.maxPlayers, 0, false, false,
+			gameMode, 1, botCount, selectedLevel.maxPlayers, 0, true, false,
 			NetcodeModel.FavorAttacker, 200, true, Global.quickStartMirrored,
 			Global.quickStartTrainingLoadout, Global.checksum, selectedLevel.checksum,
 			selectedLevel.customMapUrl, SavedMatchSettings.mainOffline.extraCpuCharData, null,

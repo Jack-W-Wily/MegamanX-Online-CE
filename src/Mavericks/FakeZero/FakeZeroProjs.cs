@@ -12,6 +12,7 @@ public class FakeZeroBusterProj : Projectile {
 	) {
 		weapon = FakeZero.getWeapon();
 		damager.damage = 1;
+		damager.flinch = 4;
 		vel = new Point(250 * xDir, 0);
 		projId = (int)ProjIds.FakeZeroBuster;
 		reflectable = true;
