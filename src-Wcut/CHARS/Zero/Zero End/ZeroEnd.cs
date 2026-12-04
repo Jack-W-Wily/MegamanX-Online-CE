@@ -1005,11 +1005,15 @@ public class ZeroEND : Zero {
 		Grab,
 		GrabEX,
 		GrabEnd,
+		
+
+		
 		AwakenedAura
 	}
 
 	public override int getHitboxMeleeId(Collider hitbox) {
 		return (int)(sprite.name switch {
+			"zarzo_ovos_fritos"=> MeleeIds.Grab,
 			"zarzo_grab_start" => MeleeIds.Grab,
 			"zarzo_grab_ex" => MeleeIds.GrabEX,
 			"zarzo_grab_ex_end" => MeleeIds.GrabEnd,
@@ -1049,9 +1053,12 @@ public class ZeroEND : Zero {
 
 	public override Projectile? getMeleeProjById(int id, Point projPos, bool addToLevel = true) {
 		return id switch {
+			
+			
+
 
 			(int)MeleeIds.Grab => new GenericMeleeProj(
-				meleeWeapon, projPos, ProjIds.ForceGrabState, player, 0, 0, 40, isReflectShield: true,
+				meleeWeapon, projPos, ProjIds.ForceGrabState, player, 1, 0, 40, isReflectShield: true,
 				isZSaberEffect2: false, ShouldClang: false,
 				addToLevel: addToLevel
 			),

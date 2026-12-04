@@ -870,6 +870,7 @@ public class LockDownMissileStart : Projectile {
 	public override void update() {
 		base.update();
 		if (!ownedByLocalPlayer) {return;}
+		
 		if (character.player.input.isR2Pressed(character.player)) {
 			destroySelf();
 		}
@@ -893,7 +894,7 @@ public class LockDownMissileWall : Projectile {
 		weapon, pos, xDir, 0, 0, player, "missile_lockdown_proj_wall", 
 		Global.halfFlinch, 1f, netProjId, player.ownedByLocalPlayer
 	) {
-		maxTime = 1f;
+		maxTime = 3f;
 		projId = (int)ProjIds.LockDownMissileWall;
 		setIndestructableProperties();
 		fadeSprite = "explosion";
@@ -918,6 +919,23 @@ public class LockDownMissileWall : Projectile {
 		
 		if (rpc) rpcCreate(pos, player, netProjId, xDir);
 	}
+
+
+	
+	public override void onCollision(CollideData other) {
+		base.onCollision(other);
+		if (!ownedByLocalPlayer) return;
+		if (destroyed) return;
+
+		if (other.gameObject is RideArmor) {
+			destroySelf();
+		}
+
+		
+	}
+
+
+
 
 	public static Projectile rpcInvoke(ProjParameters arg) {
 		return new LockDownMissileWall(

@@ -235,10 +235,10 @@ public class SigmaElectricBallState : CharState {
 
 
 
-public class SigmaElectricBallStateX1 : CharState {
+public class SigmaFatalRayState : CharState {
 	bool fired;
 	public Character neoSigma = null!;
-	public SigmaElectricBallStateX1() : base("shoot2") {
+	public SigmaFatalRayState() : base("shoot2") {
 		enterSound = "sigma2shoot";
 		superArmor = true;
 	}
@@ -315,6 +315,68 @@ public class SigmaDarkInferno : CharState {
 
 
 		if (character.isAnimOver()) {
+			character.changeToIdleOrFall();
+		}
+	}
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+		character.clenaseDmgDebuffs();
+		neoSigma = character;
+	}
+}
+
+
+
+
+
+
+public class SigmaDarkInfernoOD : CharState {
+	bool fired;
+
+	bool fired2;
+	public Character neoSigma = null!;
+	public SigmaDarkInfernoOD() : base("dark_inferno") {
+		enterSound = "sigma2shoot";
+		superArmor = true;
+	}
+
+	public override void update() {
+		base.update();
+
+		if (character.frameIndex > 9 && !fired) {
+			fired = true;
+			character.playSound("sigma2ball", sendRpc: true);
+			Point pos = character.pos.addxy(0, -20);
+			
+				new SigmaViralHeadProj(
+					pos.addxy(-20 * character.xDir , -5), character.xDir, 0, neoSigma, player, 
+					player.getNextActorNetId(), rpc: true
+				);
+				
+			
+		}
+
+		if (character.frameIndex > 12 && !fired2) {
+			fired2 = true;
+			character.playSound("sigma2ball", sendRpc: true);
+			Point pos = character.pos.addxy(0, -20);
+			
+			
+				new SigmaViralHeadProj(
+					pos.addxy(-20 * character.xDir , -30), character.xDir, 0, neoSigma, player, 
+					player.getNextActorNetId(), rpc: true
+				);
+			
+		}
+
+		if (character.frameIndex > 13) {
+			fired2 = false;
+			fired = false;
+			character.frameIndex = 9;
+		}
+
+
+		if (stateTime > 6) {
 			character.changeToIdleOrFall();
 		}
 	}

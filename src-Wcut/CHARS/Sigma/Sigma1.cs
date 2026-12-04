@@ -61,13 +61,39 @@ public class Sigma1 : BaseSigma {
 					if (player.input.checkShoryuken(player, xDir, Control.Special1) && player.superAmmo > 15) {
 						// Combo Complexo
 						player.superAmmo -= 16;
-						changeState(new VirusSlash2(), true);
+						if (isStk) {
+						if (OverDrive) {
+							changeState(new SigmaDestrucionRayStateXtreme(), true);
+						} else {
+							changeState(new SigmaFatalRayState(), true);	
+								}
+						} else {
+							if (isSum) {
+							changeState(new SigmaStinger(), true);
+							} else {
+							changeState(new VirusSlash2(), true);
+							}
+						}
+						
 					}
 					if (player.input.checkShoryuken(player, xDir, Control.Shoot) && player.superAmmo > 15) {
-						if (OverDrive) {
-							changeState(new HellGazeEX(), true);
-						} else {
-							changeState(new HellGaze(), true);
+						if (isStk) {
+							
+							if (OverDrive) {
+							changeState(new SigmaDarkInfernoOD(), true);
+								} else {
+							changeState(new SigmaDarkInferno(), true);	
+								}
+
+							} else {
+							if (OverDrive) {
+								
+							
+							
+								changeState(new HellGazeEX(), true);
+							} else {
+								changeState(new HellGaze(), true);
+							}
 						}
 						player.superAmmo -= 16;
 					}
@@ -97,22 +123,14 @@ public class Sigma1 : BaseSigma {
 					maverick.changeState(mState, true);
 					
 				}
-				foreach (var otherPlayer in Global.level.players) {
-					if (otherPlayer.character == null) continue;
-					if (otherPlayer == player) continue;
-					if (otherPlayer == parasiteDamager?.owner) continue;
-					if (otherPlayer.character.isInvulnerable()) continue;
-					if (Global.level.gameMode.isTeamMode && otherPlayer.alliance != player.alliance) continue;
-					if (otherPlayer.character.getCenterPos().distanceTo(getCenterPos()) > ParasiticBomb.carryRange) continue;
-					Character target = otherPlayer.character;
-					if (target.pos.x < 0) {
+				
+
+				if (player.input.isHeld(Control.Left,player)) {
 						maverick.xDir = -1;
-					} else if (target.pos.x > 0) {
+					} else if (player.input.isHeld(Control.Right,player)) {
 						
 						maverick.xDir = 1;
 					}
-					break;
-				}
 
 			}
 		}
@@ -566,7 +584,8 @@ public class Sigma1 : BaseSigma {
 	public override int getHitboxMeleeId(Collider hitbox) {
 		return (int)(sprite.name switch {
 			"sigma1alt_parry" => MeleeIds.Parry,
-			"sigma1alt_hellgaze" => MeleeIds.HellGaze,
+			"sigma1alt_hellgaze" => MeleeIds.ViralSlash,
+			"sigma1alt_stinger" => MeleeIds.HellGaze,
 			"sigma1alt_slash_1 _virus" or "sigma1alt_slash_2 _virus" or "sigma1alt_slash_3 _virus" => MeleeIds.ViralSlash,
 			"sigma1alt_slash_1" or "sigma1alt_slash_2" or "sigma1alt_slash_3" => MeleeIds.HeavySlash,
 			"sigma1alt_attack_dash" => MeleeIds.DashSlash,
@@ -574,7 +593,7 @@ public class Sigma1 : BaseSigma {
 			"sigma1alt_block_auto" => MeleeIds.AutoGuard,
 			"sigma1alt_attack" => MeleeIds.StandingSlash,
 			"sigma1alt_ladder_attack" or "sigma1alt_wall_slide_attack"=> MeleeIds.GenericSlash,
-			"sigma1alt_attack_crouch" => MeleeIds.KiriOrochi,
+			"sigma1alt_attack_crouch" or "sigma1alt_attack_air" => MeleeIds.KiriOrochi,
 			"sigma1alt_grab_start" => MeleeIds.Grab,
 			"sigma1alt_grab_kick" => MeleeIds.Sigkick,
 			"sigma1alt_uppercut" => MeleeIds.Uppercut,
@@ -662,7 +681,7 @@ public class Sigma1 : BaseSigma {
 
 			MeleeIds.Throw => new GenericMeleeProj(
 				SigmaSlashWeapon.netWeapon, pos, ProjIds.BurensenEND, player, 4, 0,
-				addToLevel: addToLevel, hitSound : "kofhtsnd_knock1"
+				addToLevel: addToLevel, hitSound : "sycheThrow"
 			),
 
 

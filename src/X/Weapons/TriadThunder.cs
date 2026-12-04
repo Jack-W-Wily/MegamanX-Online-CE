@@ -382,6 +382,41 @@ public class TriadThunderQuake : Projectile {
 	}
 }
 
+
+
+
+public class DestroyNearbyWall : Projectile {
+	public DestroyNearbyWall(
+		Point pos, int xDir, Actor owner, Player player, ushort? netId, bool rpc = false
+	) : base(
+		pos, xDir, owner, "smallhitbox_proj", netId, player
+	) {
+		weapon = TriadThunder.netWeapon;
+		damager.damage = 0;
+		damager.hitCooldown = 30;
+		useGravity = false;
+		projId = (int)ProjIds.DestroyNearbyWall;
+		maxTime = 0.25f;
+		destroyOnHit = false;
+		shouldShieldBlock = false;
+		shouldVortexSuck = false;
+
+		if (rpc) {
+			rpcCreate(pos, owner, ownerPlayer, netId, xDir);
+		}
+
+		if (ownerPlayer?.character != null) {
+			ownerActor = ownerPlayer.character;
+		}
+	}
+
+	public static Projectile rpcInvoke(ProjParameters args) {
+		return new DestroyNearbyWall(
+			args.pos, args.xDir, args.owner, args.player, args.netId
+		);
+	}
+}
+
 public class TriadThunderChargedState : CharState {
 	bool fired = false;
 	bool groundedOnce;

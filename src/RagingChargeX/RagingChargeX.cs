@@ -219,7 +219,10 @@ public class RagingChargeX : Character {
 			absorbedProj = null;
 			return;
 		}
+		if (player.superAmmo >= 16){
+			player.superAmmo -= 16;
 		changeState(new XUPParryStartState(), true);
+		}
 		return;
 	}
 

@@ -235,14 +235,7 @@ public class BossDynamoEX : Character {
 						subtanks[1 - 1].use(this);			
 		}
 		// Hypermode music.
-		if (OverDrive) {
-			if (musicSource == null) {
-				addMusicSource("dynamo", getCenterPos(), true);
-			}
-		} else if (musicSource != null) {
-			musicSource.stop();
-			musicSource = null;
-		}
+		
 
 		if (charState is Dash && player.input.isHeld(Control.Down, player)) {
 			changeState(new DynamoSlide());
@@ -556,16 +549,11 @@ public class BossDynamoEX : Character {
 	public override void aiAttack(Actor? target) {
 		int Vattack = Helpers.randomRange(1, 7);
 		Helpers.decrementFrames(ref AIHellBarrageCD);
-		bool isTargetInAir = pos.y > target?.pos.y - 20;
+		bool isTargetInAir = pos.y < target?.pos.y - 20;
 		bool isTargetClose = target?.getCenterPos().distanceTo(getCenterPos()) < 50;
 		bool isWishinRangedMoves = target?.getCenterPos().distanceTo(getCenterPos()) < 220;
 		bool isFacingTarget = (pos.x < target?.pos.x && xDir == 1) || (pos.x >= target?.pos.x && xDir == -1);
-		if (Global.level.is1v1()) {
-			isBoss = true;
-		}
-		if (isBoss) {
-			player.superAmmo = player.superMaxAmmo;
-		}
+
 
 		
 
@@ -718,6 +706,7 @@ public class BossDynamoEX : Character {
 							if (health < 15 && !usedSubTankONce) {
 							addHealth(maxHealth);
 							netSubtankHealAmount = 32;
+							usedSubTankONce = true;
 							drawSubtankHealingInner(netSubtankHealAmount);
 							} else {
 							if (bossIframes == 0)addHealth(5);
@@ -736,10 +725,18 @@ public class BossDynamoEX : Character {
 							break;
 					}
 				}
-				if (bonusHealth > 0){
-				aiAttackCooldown = Helpers.randomRange(30, 60);
+				if (Options.main.Difficulty > 0){
+					if (bonusHealth > 0){
+					aiAttackCooldown = Helpers.randomRange(30, 60);
+					} else {
+					aiAttackCooldown = Helpers.randomRange(0, 30);
+					}
 				} else {
-				aiAttackCooldown = Helpers.randomRange(0, 30);
+				if (bonusHealth > 0){
+					aiAttackCooldown = Helpers.randomRange(60, 120);
+					} else {
+					aiAttackCooldown = 50;
+					}
 				}
 			}
 

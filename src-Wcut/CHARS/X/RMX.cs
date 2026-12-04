@@ -64,14 +64,71 @@ public class RockmanX : MegamanX {
 		
 
 		
-		
+
+	
+
+	public override bool spcCancel() {
+		// Uppercuts.
+		if (player.input.isBPressed(player) &&
+		player.input.isHeld(Control.Up, player) &&
+		player.input.isLeftOrRightHeld(player) &&
+		!player.input.checkShoryuken(player, xDir, Control.R2)
+		&& charState is  RMXPunch or RMXPunch2 or X2ChargeShot or X3ChargeShot) {
+			changeState(new RMXDoubleKick(), true);
+		}
+
+
+
+		bool canUseSupers = player.superAmmo >= 16 || OverDrive;
+
+
+		if (player.input.isL2Held(player) && downPressedTimes >= 2 && player.input.isHeld(Control.Down,player)) {
+				enterParry();
+				if (!OverDrive) {
+				new GigaCrushBackwall(this.pos, this);
+				new HitStop(pos, player, player.getNextActorNetId(), 
+				player.ownedByLocalPlayer, overrideTime: 0.3f, sendRpc: true);
+				playSound("ching", sendRpc: true);
+				}
+		}  
+
+		if (canUseSupers) {
+
+			if (charState is Dash or AirDash or LightDash or GigaAirDash && downPressedTimes >= 2 && player.input.isHeld(Control.Down,player)) {
+				changeState(new UPGrabX(), true);
+				if (!OverDrive) {
+				player.superAmmo -= 16;
+				new GigaCrushBackwall(this.pos, this);
+				new HitStop(pos, player, player.getNextActorNetId(), 
+				player.ownedByLocalPlayer, overrideTime: 0.3f, sendRpc: true);
+				playSound("ching", sendRpc: true);
+				}
+			} else if (downPressedTimes >= 2 && player.input.isR2Pressed(player) && player.input.isHeld(Control.Down,player)) {
+				changeState(new XUPPunchState(grounded), true);
+				if (!OverDrive) {
+				player.superAmmo -= 16;
+				new GigaCrushBackwall(this.pos, this);
+				new HitStop(pos, player, player.getNextActorNetId(), 
+				player.ownedByLocalPlayer, overrideTime: 0.3f, sendRpc: true);
+				playSound("ching", sendRpc: true);
+				}
+			}
+			
+		}
+
+
+
+		return base.spcCancel();
+	}
+
+
 
 	// AttackCtrl: is for you to add moves to your character that he can only perform
 	// While the attackCtrl flag is active in a charstate and is conventionally where you add attacks
 	public override bool attackCtrl() {
 
 
-		
+		spcCancel();
 
 		if (player.input.isL2Held(player)
 		&& player.input.isAPressed(player)) {
@@ -130,44 +187,12 @@ public class RockmanX : MegamanX {
 		}
 
 		
-		bool canUseSupers = player.superAmmo >= 16 || OverDrive;
-
-		if (canUseSupers) {
-
-			if (player.input.isL2Held(player) && downPressedTimes >= 2 && player.input.isHeld(Control.Down,player)) {
-				enterParry();
-				if (!OverDrive) {
-				player.superAmmo -= 16;
-				new GigaCrushBackwall(this.pos, this);
-				new HitStop(pos, player, player.getNextActorNetId(), 
-				player.ownedByLocalPlayer, overrideTime: 0.3f, sendRpc: true);
-				playSound("ching", sendRpc: true);
-				}
-			} else if (charState is Dash or AirDash or LightDash or GigaAirDash && downPressedTimes >= 2 && player.input.isHeld(Control.Down,player)) {
-				changeState(new UPGrabX(), true);
-				if (!OverDrive) {
-				player.superAmmo -= 16;
-				new GigaCrushBackwall(this.pos, this);
-				new HitStop(pos, player, player.getNextActorNetId(), 
-				player.ownedByLocalPlayer, overrideTime: 0.3f, sendRpc: true);
-				playSound("ching", sendRpc: true);
-				}
-			} else if (downPressedTimes >= 2 && player.input.isR2Pressed(player) && player.input.isHeld(Control.Down,player)) {
-				changeState(new XUPPunchState(grounded), true);
-				if (!OverDrive) {
-				player.superAmmo -= 16;
-				new GigaCrushBackwall(this.pos, this);
-				new HitStop(pos, player, player.getNextActorNetId(), 
-				player.ownedByLocalPlayer, overrideTime: 0.3f, sendRpc: true);
-				playSound("ching", sendRpc: true);
-				}
-			}
-			
-		}
+		
 
 
 		return base.attackCtrl();
 	}
+
 
 
 	

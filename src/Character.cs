@@ -52,6 +52,9 @@ public partial class Character : Actor, IDamagable {
 
 
 
+
+
+
 	
 	// For Classic Weapon Compatibility
 	public List<Actor> junkShieldProjs = new();
@@ -245,6 +248,8 @@ public partial class Character : Actor, IDamagable {
 
 	// For Wcut Bosses
 	public bool isWCUTBoss = false;
+
+	
 
 	public float bossArmorRegen;
 
@@ -1022,6 +1027,8 @@ public partial class Character : Actor, IDamagable {
 	}
 
 
+	public bool bossDoorCheckPoint;
+
 	public override void onCollision(CollideData other) {
 		base.onCollision(other);
 		if (other.myCollider?.flag == null ||
@@ -1171,7 +1178,7 @@ public partial class Character : Actor, IDamagable {
 						cw.SpawnEntityCD = 40;
 					}
 				}
-				if (cw.kName.Contains("greendog") || cw.kName.Contains("greendog2")) {
+				if (cw.kName.Contains("greendog") || cw.kName.Contains("greenDog")) {
 					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
 						
 						new GreenDog(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
@@ -1180,7 +1187,7 @@ public partial class Character : Actor, IDamagable {
 					}
 				}
 
-				if (cw.kName.Contains("reddog") || cw.kName.Contains("reddog2")) {
+				if (cw.kName.Contains("reddog") || cw.kName.Contains("redDog")) {
 					if (otherPlayer != null && cw.SpawnEntityCD == 0) {
 						
 						new RedDog(otherPlayer, cw.pos,  1, otherPlayer.getNextActorNetId(), true, sendRpc: true);
@@ -1532,7 +1539,12 @@ public partial class Character : Actor, IDamagable {
 
 
 			if (killZone.kName.Contains("bossDoor") ) {
-				
+				if (!bossDoorCheckPoint){
+					bossDoorCheckPoint = true;
+					health = getMaxHealth();
+					bonusHealth = getMaxHealth();
+					playSound("hearthX1");
+				}
                if (player.Keys <= 0) {
 					player.Keys = 1;
 				}
@@ -1821,6 +1833,9 @@ public partial class Character : Actor, IDamagable {
 
 
 
+	public bool forceBossBurst1;
+	public bool forceBossBurst2;
+
 	public override void update() {
 
 			debuffGfx();
@@ -1895,16 +1910,44 @@ public partial class Character : Actor, IDamagable {
 		}
 
 
-		if (bossIframes > 0) {
-			charState.invincible = true;
-		}
+
 		// Wcut Burst System
 
 		if (isInDamageSprite() &&
 		player.input.isPressed(Control.Taunt, player) 
-		&& player.currency > 0 && BurstCooldown == 0) {
+		&& player.currency > 0 && BurstCooldown == 0
+		) {
 			BurstCooldown = 5;
 			player.currency -= 1;
+			changeState(new Idle(), true);
+			invulnTime = 1.5f;
+			new MechFrogStompShockwave(new XBuster(),
+			pos.addxy(6 * xDir, 0f), xDir, player,
+			player.getNextActorNetId(), rpc: true);
+			playSound("crash", true);
+			addDamageText("B U R S T ! ! !", 1);
+		}
+
+
+
+		
+		if (isInDamageSprite() && bonusHealth <= 0 && isWCUTBoss && !forceBossBurst1
+		) {
+			BurstCooldown = 5;
+			forceBossBurst1 = true;
+			changeState(new Idle(), true);
+			invulnTime = 1.5f;
+			new MechFrogStompShockwave(new XBuster(),
+			pos.addxy(6 * xDir, 0f), xDir, player,
+			player.getNextActorNetId(), rpc: true);
+			playSound("crash", true);
+			addDamageText("B U R S T ! ! !", 1);
+		}
+
+		if (isInDamageSprite() && health <= 11 && isWCUTBoss && !forceBossBurst2
+		) {
+			BurstCooldown = 5;
+			forceBossBurst2 = true;
 			changeState(new Idle(), true);
 			invulnTime = 1.5f;
 			new MechFrogStompShockwave(new XBuster(),
@@ -3974,6 +4017,7 @@ public partial class Character : Actor, IDamagable {
 
 	public virtual bool isInvincible(Player attacker, int? projId) {
 		if (ownedByLocalPlayer) {
+			if (bossIframes > 0) return true;
 			return charState.invincible;
 		} else {
 			return isSpriteInvulnerable();
@@ -5337,6 +5381,8 @@ public partial class Character : Actor, IDamagable {
 
 
 
+
+	
 
 
 

@@ -115,7 +115,7 @@ public class BossSigmaX1 : BaseSigma {
 			
 			&& player.mavericks.Count > 0 && !maverick.isAttacking() ) {
 				MaverickState mState;
-				if (charState is SigmaElectricBallStateX1) {
+				if (charState is SigmaFatalRayState) {
 					mState = new ArmoredARollEnterStateV();
 						maverick.changeState(mState, true);
 				} else{
@@ -860,7 +860,7 @@ public class BossSigmaX1 : BaseSigma {
 
 		if (charState is WarpIdle) {
 			aiAttackCooldown = 600;
-			iframesTime = 600;
+			bossIframes = 10;
 		}
 
 		if (charState is Dash) {
@@ -908,7 +908,7 @@ public class BossSigmaX1 : BaseSigma {
 						changeState(new VileTeleport(Global.level.mainPlayer.character.pos), true);
 						break;
 					case 6 when isFacingTarget:
-						changeState(new SigmaElectricBallStateX1());
+						changeState(new SigmaFatalRayState());
 						break;
 					case 7 when isFacingTarget:
 						if (bonusHealth < 40 && Options.main.Difficulty == 2){
@@ -1047,7 +1047,19 @@ public class BossSigmaX1 : BaseSigma {
 				}
 			}
 
-			aiAttackCooldown = Helpers.randomRange(0, 20);
+			if (Options.main.Difficulty > 0){
+					if (bonusHealth > 0){
+					aiAttackCooldown = Helpers.randomRange(30, 60);
+					} else {
+					aiAttackCooldown = Helpers.randomRange(0, 30);
+					}
+				} else {
+				if (bonusHealth > 0){
+					aiAttackCooldown = Helpers.randomRange(60, 120);
+					} else {
+					aiAttackCooldown = 50;
+					}
+				}
 		}
 
 

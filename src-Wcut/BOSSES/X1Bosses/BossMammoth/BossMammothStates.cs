@@ -22,6 +22,8 @@ public class BFMammothMState : CharState {
 }
 
 
+
+
 public class BFlameMInfernoCharge : CharState {
 	public BFlameMInfernoCharge() : base("inferno_charge") {
 		invincible = true;
@@ -270,7 +272,7 @@ public class BFlameMOilState : BFMammothMState {
 	}
 }
 
-public class BFlameMJumpPressState : BFMammothMState {
+public class BFlameMJumpPressState : CharState {
 	public BFlameMJumpPressState() : base("fall") {
 		exitOnLanding = true;
 	}

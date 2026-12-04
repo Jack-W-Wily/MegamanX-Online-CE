@@ -1493,12 +1493,28 @@ public partial class Player {
 		&& Global.level.goal.name == "BossMammothX1"
 		&& charNum >= 0
 		|| isAI && Global.level.levelData.name == "factory_1v1" && charNum >= 0 && isAI) {
-			charNum = (int)CharIds.BossClaudio;
+			charNum = (int)CharIds.Sigma;
 			newChar = new BossMammoth(
 				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
 				false, charNetId, ownedByLocalPlayer
 			);
-		} else if (isAI &&
+		}
+
+		else if (isAI &&
+		Global.level.goal != null 
+		&& Global.level.goal.name == "BossMandrilX1"
+		&& charNum >= 0
+		|| isAI && Global.level.levelData.name == "bossroom_1v1" && charNum >= 0 && isAI) {
+			charNum = (int)CharIds.Sigma;
+			newChar = new BossMandrill(
+				this, bossSpawnPos.Value.x, bossSpawnPos.Value.y, xDir,
+				false, charNetId, ownedByLocalPlayer
+			);
+		}
+		
+		
+		
+		 else if (isAI &&
 		Global.level.goal != null 
 		&& Global.level.goal.name == "ZainBoss"
 		&& charNum >= 0

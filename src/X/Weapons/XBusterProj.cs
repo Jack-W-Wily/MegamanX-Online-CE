@@ -130,24 +130,29 @@ public class Buster3GigaProjMelee : Projectile {
 	public Buster3GigaProjMelee(
 		Point pos, int xDir, Actor owner, Player player, ushort? netId, bool rpc = false
 	) : base(
-		pos, xDir, owner, "buster3_x2", netId, player	
+		pos, xDir, owner, "vava_chargebuster_effect", netId, player	
 	) {
 		weapon = XBuster.netWeapon;
 		damager.damage = 3;
 		damager.flinch = Global.defFlinch;
-		vel = new Point(350 * xDir, 0);
-		fadeOnAutoDestroy = true;
-		fadeSprite = "buster3_fade";
+		vel = new Point(2 * xDir, 0);
 		hitSound = "htsnd_common_x4";
 		reflectable = true;
-		useGravity = true;
-		maxTime = 0.1f;
+		destroyOnHit = false;
+		damager.hitCooldown = 15;
+		maxTime = 0.3f;
 		projId = (int)ProjIds.Buster3GigaMelee;
 		if (rpc) {
 			rpcCreate(pos, owner, ownerPlayer, netId, xDir);
 		}
 	}
 
+	public override void update() {
+		base.update();
+		if (isAnimOver()) {
+			destroySelf();
+		}
+	}
 	public static Projectile rpcInvoke(ProjParameters args) {
 		return new Buster3GigaProjMelee(
 			args.pos, args.xDir, args.owner, args.player, args.netId

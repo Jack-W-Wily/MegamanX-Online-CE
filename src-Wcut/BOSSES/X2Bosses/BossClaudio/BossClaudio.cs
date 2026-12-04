@@ -365,9 +365,6 @@ public class BossClaudio : Character {
 
 
 		
-		if (player.skinSlot == 1) {
-			palette = player.nightmareZeroShader;
-		}
 		
 		if (palette != null) {
 			shaders.Add(palette);

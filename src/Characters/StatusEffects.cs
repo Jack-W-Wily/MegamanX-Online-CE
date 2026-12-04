@@ -86,11 +86,6 @@ public class Hurt : CharState {
 		}
 
 
-		if ( character.health < 15 && character.isWCUTBoss) {
-				character.invulnTime = 0.5f;
-            
-			character.changeToIdleOrFall();
-		}
 
 
 		
@@ -107,14 +102,14 @@ public class Hurt : CharState {
             }
 			character.changeToIdleOrFall();
 			if (character.isWCUTBoss) {
-				if (character.health > 10) {
+				if (character.health < 10) {
 					character.bossIframes = 3;
 				} else {
 					if (character.bonusHealth > 0) {
-						character.bossIframes = 1;
+						character.bossIframes = 0.5f;
 					}
 					else {
-						character.bossIframes = 2f;
+						character.bossIframes = 1f;
 					}
 				}
 			}

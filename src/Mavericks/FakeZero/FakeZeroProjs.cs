@@ -40,6 +40,45 @@ public class FakeZeroBusterProj : Projectile {
 	}
 }
 
+
+
+public class FakeZeroBusterProjDiag : Projectile {
+	public FakeZeroBusterProjDiag(
+		Point pos, int xDir, Actor owner, ushort? netId,
+		bool sendRpc = false, Player? altPlayer = null
+	) : base(
+		pos, xDir, owner, "buster1", netId, altPlayer
+	) {
+		weapon = FakeZero.getWeapon();
+		damager.damage = 1;
+		damager.flinch = 4;
+		vel = new Point(250 * xDir, 100);
+		projId = (int)ProjIds.FakeZeroBusterProjDiag;
+		reflectable = true;
+		maxTime = 0.5f;
+
+		if (sendRpc) {
+			rpcCreate(pos, owner, ownerPlayer, netId, xDir);
+		}
+	}
+
+	public static Projectile rpcInvoke(ProjParameters args) {
+		return new FakeZeroBusterProjDiag(
+			args.pos, args.xDir, args.owner, args.netId, altPlayer: args.player
+		);
+	}
+
+	public override void update() {
+		base.update();
+		if (MathF.Abs(vel.x) < 360 && reflectCount == 0) {
+			vel.x += Global.spf * xDir * 900f;
+			if (MathF.Abs(vel.x) >= 360) {
+				vel.x = (float)xDir * 360;
+			}
+		}
+	}
+}
+
 public class FakeZeroBuster2Proj : Projectile {
 	public FakeZeroBuster2Proj(
 		Point pos, int xDir, Actor owner, ushort? netId,
@@ -153,11 +192,11 @@ public class FakeZeroRockProj : Projectile {
 		weapon = FakeZero.getWeapon();
 		damager.damage = 2;
 		damager.flinch = Global.halfFlinch;
-		damager.hitCooldown = 6;
+		damager.hitCooldown = 15;
 		projId = (int)ProjIds.FakeZeroGroundPunch;
 		maxTime = 1.25f;
 		useGravity = true;
-		destroyOnHit = true;
+		destroyOnHit = false;
 		vel = new Point(0, -500);
 
 		if (sendRpc) {

@@ -1029,6 +1029,8 @@ public class VAVA1 : Vile {
 				addToLevel: addToLevel
 			),
 
+			
+
 			(int)MeleeIds.Grab => new GenericMeleeProj(
 				new KRMelee(), projPos, ProjIds.GenericWCUTGrabProjID, player,
 				 0, 0, 0, isReflectShield: false,

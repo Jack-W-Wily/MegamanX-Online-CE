@@ -143,7 +143,6 @@ public class BossJump : CharState {
 	bool dropDown;
 	public BossJump() : base("jump") {
 		enterSound = "land";
-		specialId = SpecialStateIds.AxlRoll;
 		canSpecialCancel = true;
 		normalCtrl = true;
 		attackCtrl = true;

@@ -54,7 +54,7 @@ public class XSaveData {
 
 	public class XData() {
 
-	[ProtoMember(1)] public bool HighWayStageClearX1;
+	[ProtoMember(1)] public bool IntroStageClearX1;
 
 	// 8 Mavericks
 	[ProtoMember(2)] public bool MammothStageClearX1;
@@ -92,12 +92,60 @@ public class XSaveData {
 
 	[ProtoMember(29)] public bool badEndingTriggerX1;
 	
+
+	// X2
+
+	[ProtoMember(100)] public bool IntroStageClearX2;
+	[ProtoMember(101)] public bool OstrichStageClearX2;
+
+	[ProtoMember(102)] public bool GatorStageClearX2;
+
+	[ProtoMember(103)] public bool CrabStageClearX2;
+
+	[ProtoMember(104)] public bool CentipedeStageClearX2;
+
+	[ProtoMember(105)] public bool MothStageClearX2;
+
+	[ProtoMember(106)] public bool StagStageClearX2;
 	
+	[ProtoMember(107)] public bool SpongeStageClearX2;
 	
+	[ProtoMember(108)] public bool SnailStageClearX2;
+
+	[ProtoMember(109)] public bool Fortress1StageClearX2;
+	
+	[ProtoMember(110)] public bool Fortress2StageClearX2;
+
+	[ProtoMember(111)] public bool Fortress3StageClearX2;
+
+	[ProtoMember(112)] public bool Fortress4StageClearX2;
+
+	[ProtoMember(113)] public bool BeatenViolenX2;
+
+	[ProtoMember(114)] public bool BeatenAgileX2;
+
+	[ProtoMember(115)] public bool BeatenSergesX2;
+
+	[ProtoMember(116)] public bool ZeroRecoveredX2;
+
+	[ProtoMember(117)] public bool BadEndingTriggerX2;
+
+	[ProtoMember(118)] public bool GigaArmorBoots;
+
+	[ProtoMember(119)] public bool GigaArmorChest;
+
+	[ProtoMember(120)] public bool GigaArmorArms;
+
+	[ProtoMember(121)] public bool GigaArmorHelmet;
+
+	[ProtoMember(122)] public bool ShoryukenLearned;
+
 
 	public static XData getDefaults() {
 		return new XData {
-			HighWayStageClearX1 = false,
+
+			//X1
+			IntroStageClearX1 = false,
 
 	        MammothStageClearX1 = false,
 	        KuwangerStageClearX1 = false,
@@ -123,6 +171,30 @@ public class XSaveData {
 	        FortressStage4ClearX1 = false,
 
 	        badEndingTriggerX1 = false,
+			//X2
+			IntroStageClearX2 = false,
+			OstrichStageClearX2 = false,
+			GatorStageClearX2 = false,
+			CrabStageClearX2 = false,
+			CentipedeStageClearX2 = false,
+			MothStageClearX2 = false,
+			StagStageClearX2 = false,
+			SpongeStageClearX2 = false,
+			SnailStageClearX2 = false,
+			Fortress1StageClearX2 = false,
+			Fortress2StageClearX2 = false,
+			Fortress3StageClearX2 = false,
+			Fortress4StageClearX2 = false,
+			BeatenViolenX2 = false,
+			BeatenAgileX2 = false,
+			BeatenSergesX2 = false,
+			ZeroRecoveredX2 = false,
+			BadEndingTriggerX2 = false,
+			GigaArmorBoots = false,
+			GigaArmorChest = false,
+			GigaArmorArms = false,
+			GigaArmorHelmet = false,
+			ShoryukenLearned = false
 		};
 	}
 }

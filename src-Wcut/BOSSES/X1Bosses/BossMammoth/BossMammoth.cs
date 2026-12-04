@@ -102,12 +102,12 @@ public class BossMammoth : Character {
 		base.update();
 		
 
-		if (!AIStart) {
+		if (charState is not WarpIn && !AIStart) {
 			changeState(new BossWait());
 		}
 
 		
-		if (!isWarpIn() && charState is not WarpIdle  ){
+		if (!isWarpIn() && charState is not WarpIdle and not WarpIn and not BossWait and not BossWaitOver  ){
 		if (bonusHealth > 0) {
 		if (charState is Dash) {
 					changeState(new BossJumpStart(), true);
@@ -120,7 +120,7 @@ public class BossMammoth : Character {
 				} 
 				if (health < 10 && !phase2Theme){
 					phase2Theme = true;
-					iframesTime = 600;
+					bossIframes = 10;;
 				Global.level.startDesperationTheme2();
 				//addMusicSource("Xvs8Generals_RAGEMODE", getCenterPos(), true);
 				}
@@ -403,9 +403,6 @@ public class BossMammoth : Character {
 
 
 		
-		if (player.skinSlot == 1) {
-			palette = player.nightmareZeroShader;
-		}
 		
 		if (palette != null) {
 			shaders.Add(palette);

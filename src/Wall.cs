@@ -328,6 +328,10 @@ public class CrackedWall : Actor, IDamagable {
 
 		if (projId == (int)ProjIds.GigaCrush) return 12;
 		if (projId == (int)ProjIds.Rakuhouha) return 12;
+		if (projId == (int)ProjIds.VileStomp2 && cw?.flag == 1) return 2;
+		if (projId == (int)ProjIds.BurensenStomp && cw?.flag == 1) return 2;
+		if (projId == (int)ProjIds.DestroyNearbyWall && cw?.flag == 1) return 12;
+		if (projId == (int)ProjIds.MechFrogStompShockwave && cw?.flag == 1) return 6;
 		if (projId == (int)ProjIds.Rekkoha) return 12;
 		if (projId == (int)ProjIds.MechPunch || projId == (int)ProjIds.MechKangarooPunch || projId == (int)ProjIds.MechGoliathPunch || projId == (int)ProjIds.MechDevilBearPunch) return null;
 		if (projId == (int)ProjIds.MechStomp) return null;

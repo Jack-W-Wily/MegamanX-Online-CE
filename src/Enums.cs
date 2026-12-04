@@ -455,6 +455,7 @@ public enum ProjIds {
 	Hyouretsuzan2,
 	Rakukojin,
 	QuakeBlazer,
+
 	QuakeBlazerFlame,
 	Shippuuga,
 	Gemnu,
@@ -679,6 +680,7 @@ public enum ProjIds {
 	FakeZeroBuster,
 	FakeZeroBuster2,
 	FakeZeroBuster3,
+	FakeZeroBusterProjDiag,
 	FakeZeroSwordBeam,
 	FakeZeroGroundPunch,
 	BBuffaloIceProj,
@@ -1023,6 +1025,8 @@ public enum ProjIds {
 
 	SigmaDestructionRayProj2,
 
+	DestroyNearbyWall,
+
 	// Special damage types.
 	SelfDmg = 30000,
 	SelfTrueDmg,
@@ -1151,6 +1155,7 @@ public enum SlotIndex {
 	BBlaster,
 	DrDShock = 121,
 	DrDVaccine,
+	
 	CPIceStatue
 }
 
@@ -1219,7 +1224,7 @@ public enum WeaponBarIndex {
 	SuperBar,
 	SuperBarOff,
 	ZainCounter,
-
+	
 	LastIndex
 }
 

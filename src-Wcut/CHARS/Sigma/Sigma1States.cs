@@ -206,9 +206,23 @@ public class SigmaSlashStateGround3WC : CmdSigmaStateWC {
 		if (character.isAnimOver()) {
 			character.changeToIdleOrFall();
 		}
+		if (player.input.isPressed(Control.Jump, player) && character.canJump()) {
+					character.vel.y = -character.getJumpPower();
+					character.isDashing = (
+						character.isDashing || player.dashPressed(out string dashControl) && character.canDash()
+					);
+					if (character.isDashing) {
+						character.dashedInAir++;
+					}
+					character.changeState(character.getJumpState());
+		}
 		base.update();
 	}
 }
+
+
+
+
 
 public class SigmaSlashStateDashWC : CmdSigmaStateWC {
 	bool fired;
@@ -263,7 +277,7 @@ public class SigmaBallShootWC : CmdSigmaStateWC {
 			character.changeToIdleOrFall();
 		}
 
-		if (player.isAI && character.sprite.loopCount > 5) {
+		if (character.sprite.loopCount > 5) {
 			character.changeToIdleOrFall();
 		}
 		// By disabling the code bellow, you can sort of make it MMX1 Accurate
@@ -655,8 +669,48 @@ public class SigmaGrabEX : CharState {
 
 
 
-public class VirusSlash1 : CharState {
+
+
+public class SigmaStinger : CmdSigmaStateWC {
+	bool fired;
+
+	public SigmaStinger() : base("stinger") {
+		airMove = true;
+		invincible = true;
+	}
+
+
+	public override void update() {
+		if (character.frameIndex >= 2 && !fired) {
+			fired = true;
+			once = true;
+			character.playSound("genmureix5", sendRpc: true);
+			character.slideVel = character.xDir * character.getDashSpeed();
+		}
 	
+		if (character.isAnimOver()) {
+			character.changeToIdleOrFall();
+		}
+		if (player.input.isPressed(Control.Jump, player) && character.canJump()) {
+					character.vel.y = -character.getJumpPower();
+					character.isDashing = (
+						character.isDashing || player.dashPressed(out string dashControl) && character.canDash()
+					);
+					if (character.isDashing) {
+						character.dashedInAir++;
+					}
+					character.changeState(character.getJumpState());
+		}
+		base.update();
+	}
+}
+
+
+
+
+
+public class VirusSlash1 : CharState {
+	bool fired;
 
 
 	public VirusSlash1() : base("slash_1 _virus", "", "", "") {
@@ -669,6 +723,21 @@ public class VirusSlash1 : CharState {
 
 		if (character.isAnimOver()) {
 			character.changeToIdleOrFall();
+		}
+
+			
+		if (!once && character.frameIndex == 8) {
+			once = true;
+			character.playSound("genmureix5", sendRpc: true);
+			character.slideVel = character.xDir * character.getDashSpeed();
+
+		}
+
+		if (!fired  && character.frameIndex == 12) {
+			fired = true;
+			new MechFrogStompShockwave(new XBuster(),
+				character.pos.addxy(6 * character.xDir, 0f), character.xDir, player,
+				player.getNextActorNetId(), rpc: true);
 		}
 
 		
@@ -819,6 +888,17 @@ public class HeavySlash1 : CharState {
 		if (character.isAnimOver()) {
 			character.changeToIdleOrFall();
 		}
+			
+		if (!once && character.frameIndex == 8) {
+			once = true;
+			character.playSound("genmureix5", sendRpc: true);
+			character.slideVel = character.xDir * character.getDashSpeed();
+
+		}
+
+		
+
+
 	}
 
 	public override void onEnter(CharState oldState) {

@@ -568,7 +568,7 @@ public class LevelData {
 		or "st_factory_mammoth"
 		or "st_factory_entrance"
 		or "st_factory_frozen"
-		
+		or "st_x_x1_mandril"
 		) {
 			return true;
 		}
@@ -586,7 +586,7 @@ public class LevelData {
 	public static Dictionary<string, string> stageSongs = new Dictionary<string, string>() {
 		// X1 stuff.
 		{ "airport", "stormEagle" },
-		{ "bossroom", "boss_X1" },
+		{ "bossroom", "EletricHeart" },
 		{ "factory", "flameMammoth" },
 		{ "st_factory_entrance", "flameMammoth" },
 		{ "st_factory_mammoth", "flameMammoth" },
@@ -599,6 +599,7 @@ public class LevelData {
 		{ "mountain", "chillPenguin" },
 		{ "ocean", "launchOctopus" },
 		{ "powerplant", "PowerPlant" },
+		{"st_x_x1_mandril","PowerPlant"},
 		{ "powerplant2", "unnamedTheme_B" },
 		{ "sigma1", "sigmaFortress" },
 		{ "sigma2", "sigmaFortress2" },
@@ -673,6 +674,9 @@ public class LevelData {
 
 		{ "st_x_x1_highway", "CentralHighway"},
 		{ "vs_dynamo_1v1", "dynamo"},
+		{ "vs_dynamo2_1v1", "intoTheDarkNight"},
+		{ "vs_dynamoEX_1v1", "tastetheblood"},
+		
 
 		{ "st_factory_frozen", "AfterWar" }
 

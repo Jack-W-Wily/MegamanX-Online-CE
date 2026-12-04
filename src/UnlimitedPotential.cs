@@ -331,6 +331,7 @@ public class XUPPunchState : CharState {
 		landSprite = "unpo_punch";
 		airMove = true;
 		useDashJumpSpeed = true;
+		invincible = true;
 	}
 
 	public override void update() {

@@ -263,15 +263,19 @@ public class BossWaitOver : CharState {
 
 	public BossWaitOver() : base("win") {
 		attackCtrl = true;
-		invincible = true;
+	
 	}
 
 	public override void update() {
 		base.update();
-		if (character.health == character.maxHealth) {
+		if (character.health >= character.maxHealth) {
 			
 			character.changeToIdleOrFall();
 			
+		}
+
+		if (stateTime > 6f) {
+			character.changeToIdleOrFall();
 		}
 	}
 
@@ -622,7 +626,9 @@ public class LaunchedState : CharState {
 				if (!character.grounded && collideData != null && collideData.gameObject is Wall wall
 					&& !wall.isMoving && !wall.topWall && collideData.isCeilingHit()) {
 					if (!once) {
+						new DestroyNearbyWall(character.pos, 1, character, player, player.getNextActorNetId(), rpc: true);
 						once = true;
+						
 						character.applyDamage(2, player, character, (int)WeaponIds.SpeedBurner, (int)ProjIds.SpeedBurnerRecoil);
 						character.playSound("crash", sendRpc: true);
 						character.shakeCamera(sendRpc: true);
@@ -692,6 +698,7 @@ public class MLaunchedState : MaverickState {
 					&& !wall.isMoving && !wall.topWall && collideData.isCeilingHit()) {
 					if (!once) {
 						once = true;
+						new DestroyNearbyWall(character.pos, 1, character, player, player.getNextActorNetId(), rpc: true);
 						character.applyDamage(2, player, character, (int)WeaponIds.SpeedBurner, (int)ProjIds.SpeedBurnerRecoil);
 						character.playSound("crash", sendRpc: true);
 						character.shakeCamera(sendRpc: true);
@@ -717,6 +724,8 @@ public class MLaunchedState : MaverickState {
 			character.vel.y = -600;
 		}
 	}
+
+	
 }
 
 
@@ -752,6 +761,15 @@ public class LaunchedStateWeak : CharState {
 			character.vel.y = -100;
 		}
 	}
+
+
+	public override void onExit(CharState? newState) {
+		base.onExit(newState);
+		character.angle = 0;
+		character.useGravity = true;
+
+	}
+
 }
 
 
@@ -788,6 +806,15 @@ public class LaunchedStateMedium : CharState {
 			character.vel.y = -200;
 		}
 	}
+
+	public override void onExit(CharState? newState) {
+		base.onExit(newState);
+		character.angle = 0;
+		character.useGravity = true;
+
+	}
+
+	
 }
 
 
@@ -819,6 +846,7 @@ public class LaunchedFowardState : CharState {
 		CollideData? collideData = Global.level.checkTerrainCollisionOnce(character, character.xDir, 0);
 		if (!hitonce &&collideData != null && collideData.isSideWallHit() && character.ownedByLocalPlayer) {
 			hitonce = true;
+			new DestroyNearbyWall(character.pos, 1, character, player, player.getNextActorNetId(), rpc: true);
 			character.applyDamage(2, player, character, (int)WeaponIds.SpeedBurner, (int)ProjIds.SpeedBurnerRecoil);
 					character.changeState(
 							new KnockedDown(
@@ -1104,6 +1132,7 @@ public class MLaunchedFowardState : MaverickState {
 		CollideData? collideData = Global.level.checkTerrainCollisionOnce(character, character.xDir, 0);
 		if (!hitonce &&collideData != null && collideData.isSideWallHit() && character.ownedByLocalPlayer) {
 			hitonce = true;
+			new DestroyNearbyWall(character.pos, 1, character, player, player.getNextActorNetId(), rpc: true);
 			character.applyDamage(2, player, character, (int)WeaponIds.SpeedBurner, (int)ProjIds.SpeedBurnerRecoil);
 					character.changeState(
 							new MKnockedDown(

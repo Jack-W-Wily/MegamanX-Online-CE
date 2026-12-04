@@ -162,6 +162,10 @@ public class RMXDoubleKickShoot : CharState {
 		Helpers.decrementTime(ref specialPressTime);
 
 
+		if (spcCancel) {
+			normalCtrl = true;
+		}
+
 		if (!shot && character.sprite.frameIndex == 3) {
 			shoot();
 		}

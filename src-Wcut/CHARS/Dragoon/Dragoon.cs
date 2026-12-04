@@ -484,7 +484,7 @@ public override bool attackCtrl() {
 			if (sprite.name.Contains("ragingdemon"))
 		{
 			return new GenericMeleeProj(new ShotgunIce(), centerPoint,
-			 ProjIds.RagingDemon, player, 0f, 0, 15f, addToLevel: true, hitSound : "kofhtsnd_megapunch1"
+			 ProjIds.RagingDemon, player, 1f, 0, 1f, addToLevel: true, hitSound : "kofhtsnd_megapunch1"
 			);
 		}
 

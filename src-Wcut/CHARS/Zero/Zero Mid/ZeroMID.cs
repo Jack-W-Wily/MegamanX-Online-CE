@@ -543,7 +543,11 @@ public class ZeroMID : Zero {
 		}
 
 		if (player.input.isL2Held(player) && player.input.isAPressed(player)) {
+			if (grounded){
 			changeState(new ZeroGrabStart(), forceChange: true);
+			} else {
+				changeState(new OvosFritosZero(), true);	
+			}
 		}
 		if (player.input.isL2Held(player) && player.input.isPressed(Control.Dash, player)) {
 			changeState(new WcutGenericDodgeF(), true);	
@@ -910,6 +914,7 @@ public class ZeroMID : Zero {
 
 	public override int getHitboxMeleeId(Collider hitbox) {
 		return (int)(sprite.name switch {
+			"zarzo_ovos_fritos"=> MeleeIds.Grab,
 			"zarzo_grab_start" => MeleeIds.Grab,
 			"zarzo_grab_ex" => MeleeIds.GrabEX,
 			"zarzo_grab_ex_end" => MeleeIds.GrabEnd,
@@ -967,12 +972,12 @@ public class ZeroMID : Zero {
 			),
 			// Ground
 			(int)MeleeIds.HuSlash => new GenericMeleeProj(
-				meleeWeapon, projPos, ProjIds.ZSaber1, player, 1, Global.halfFlinch, 15, isReflectShield: true,
+				meleeWeapon, projPos, ProjIds.ZSaber1, player, 1, Global.halfFlinch + 4, 15, isReflectShield: true,
 				hitspark: "zsaber_slash_fade", clashTier: ClashTier.Weak,
 				addToLevel: addToLevel, hitSound : "htsnd_slash1"
 			),
 			(int)MeleeIds.HaSlash => new GenericMeleeProj(
-				meleeWeapon, projPos, ProjIds.ZSaber2, player, 1, Global.halfFlinch, 15, isReflectShield: true,
+				meleeWeapon, projPos, ProjIds.ZSaber2, player, 1, Global.halfFlinch + 6, 15, isReflectShield: true,
 				hitspark: "zsaber_shot_fade", clashTier: ClashTier.Weak,
 				addToLevel: addToLevel, hitSound : "htsnd_slash1"
 			),
@@ -983,13 +988,13 @@ public class ZeroMID : Zero {
 				addToLevel: addToLevel, hitSound : "htsnd_slash1"
 			),
 			(int)MeleeIds.CrouchSlash => new GenericMeleeProj(
-				meleeWeapon, projPos, ProjIds.ZSaberCrouch, player, 2, Global.halfFlinch, 15, isReflectShield: true,
+				meleeWeapon, projPos, ProjIds.ZSaberCrouch, player, 2, Global.halfFlinch + 3, 15, isReflectShield: true,
 				hitspark: "zsaber_slash_fade", clashTier: ClashTier.Weak,
 				addToLevel: addToLevel, hitSound : "htsnd_slash1"
 			),
 			// Dash
 			(int)MeleeIds.DashSlash => new GenericMeleeProj(
-				meleeWeapon, projPos, ProjIds.ZSaberDash, player, 2, Global.halfFlinch, 15, isReflectShield: true,
+				meleeWeapon, projPos, ProjIds.ZSaberDash, player, 2, Global.defFlinch, 15, isReflectShield: true,
 				hitspark: "zsaber_slash_fade", clashTier: ClashTier.Weak,
 				addToLevel: addToLevel, hitSound : "htsnd_slash1"
 			),

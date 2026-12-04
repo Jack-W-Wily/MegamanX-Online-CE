@@ -928,6 +928,11 @@ public class Damager {
 					if (attacker.charState is ZeroGrabStart) {
 						attacker.changeState(new ZeroGrabEX());
 					}	
+					if (attacker.charState is OvosFritosZero) {
+						attacker.changeState(new ZeroGrabEXAir());
+					}	
+
+
 				
 				character?.changeState(new ForceGrabbed(attacker));
 

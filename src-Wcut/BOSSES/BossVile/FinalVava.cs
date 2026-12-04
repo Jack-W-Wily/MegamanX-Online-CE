@@ -1497,10 +1497,18 @@ public class FinalVava : Vile {
 				}
 
 
-				if (bonusHealth > 0) {
-				aiAttackCooldown = Helpers.randomRange(60, 120);
-				} else {
+				if (Options.main.Difficulty > 0){
+					if (bonusHealth > 0){
 					aiAttackCooldown = Helpers.randomRange(30, 60);
+					} else {
+					aiAttackCooldown = Helpers.randomRange(0, 30);
+					}
+				} else {
+				if (bonusHealth > 0){
+					aiAttackCooldown = Helpers.randomRange(60, 120);
+					} else {
+					aiAttackCooldown = 50;
+					}
 				}
 			}
 

@@ -216,6 +216,7 @@ public partial class RPCCreateProj : RPC {
 
 		//Sigma	
 		{ (int)ProjIds.SigmaSlash, SigmaSlashProj.rpcInvoke },
+	
 		{ (int)ProjIds.SigmaBall, SigmaBallProj.rpcInvoke },
 		{ (int)ProjIds.Sigma2Ball, SigmaElectricBallProj.rpcInvoke },
 		{ (int)ProjIds.Sigma2Ball2, SigmaElectricBall2Proj.rpcInvoke },
@@ -278,6 +279,8 @@ public partial class RPCCreateProj : RPC {
 		{ (int)ProjIds.SigmaDestructionRayProj2, SigmaDestructionRayProj2.rpcInvoke },
 
 		{ (int)ProjIds.FakeZeroBuster, FakeZeroBusterProj.rpcInvoke },
+		
+		{ (int)ProjIds.FakeZeroBusterProjDiag, FakeZeroBusterProjDiag.rpcInvoke },
 		{ (int)ProjIds.FakeZeroBuster2, FakeZeroBuster2Proj.rpcInvoke },
 		{ (int)ProjIds.FakeZeroBuster3, FakeZeroBusterProj3.rpcInvoke },
 		{ (int)ProjIds.FakeZeroSwordBeam, FakeZeroSwordBeamProj.rpcInvoke },
@@ -390,6 +393,7 @@ public partial class RPCCreateProj : RPC {
 
 		//Enemies
 		{ (int)ProjIds.DiggerPick, DiggerPick.rpcInvoke },
+			{ (int)ProjIds.MeleeFireAttack, MeleeFireAttack.rpcInvoke },
 	};
 
 }

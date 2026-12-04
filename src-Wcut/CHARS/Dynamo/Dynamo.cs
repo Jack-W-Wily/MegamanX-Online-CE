@@ -220,7 +220,6 @@ public class Dynamo : Character {
 		if (charState is Taunt && subtanks.Count > 0 && health < maxHealth) {
 						subtanks[1 - 1].use(this);			
 		}
-		// Hypermode music.
 		if (OverDrive) {
 			if (musicSource == null) {
 				addMusicSource("dynamo", getCenterPos(), true);

@@ -404,14 +404,19 @@ public class AlarmShooter : Maverick {
 
 	public MaverickState getShootState(bool isAI) {
 		var mshoot = new MShoot((Point pos, int xDir) => {
-			new FakeZeroBuster2Proj(
+			new FakeZeroBusterProj(
 				pos, xDir, this, player.getNextActorNetId(), sendRpc: true
 			);
+			new FakeZeroBusterProj(
+				pos.addxy(10 * xDir,4), xDir, this, player.getNextActorNetId(), sendRpc: true
+			);
 
-			new VileBombProj(
-			pos, xDir, 0, this, player,
-				player.getNextActorNetId(), rpc: true);
-			new TorpedoProjMech2(pos, xDir, this, player, player.getNextActorNetId(), rpc: true);
+			new FakeZeroBusterProjDiag(
+				pos.addxy(10 * xDir,15), xDir, this, player.getNextActorNetId(), sendRpc: true
+			);
+			new FakeZeroBusterProjDiag(
+				pos.addxy(0,15), xDir, this, player.getNextActorNetId(), sendRpc: true
+			);
 
 
 
@@ -540,9 +545,6 @@ public class Digger : Maverick {
 		}
 
 
-		if (state is MIdle) {
-			state.invincible = true;
-		}
 		if (aiBehavior == MaverickAIBehavior.Control) {
 
 		}
@@ -875,7 +877,7 @@ public class MeleeFireAttack : Projectile {
 		damager.damage = 2;
 		//damager.flinch = Global.defFlinch;
 		damager.hitCooldown = 30;
-		clashTier = ClashTier.Strong;
+		clashTier = ClashTier.None;
 		if (type == 1) {
 			damager.damage = 3;
 			damager.flinch = Global.halfFlinch;
@@ -885,34 +887,22 @@ public class MeleeFireAttack : Projectile {
 			clashTier = ClashTier.None;
 		}
 		reflectable = false;
+		destroyOnHit = false;
 		setIndestructableProperties();
 		maxTime = 10f / 60f;
 		projId = (int)ProjIds.MeleeFireAttack;
-		isMelee = true;
-
+		isMelee = false;
+		vel.x = 1;
+		vel.y = 0;
 		if (sendRpc) {
 			rpcCreate(pos, owner, ownerPlayer, netId, xDir, [(byte)type]);
 		}
 	}
 	public static Projectile rpcInvoke(ProjParameters args) {
-		return new SigmaSlashProj(
+		return new MeleeFireAttack(
 			args.pos, args.xDir, args.extraData[0], args.owner, args.netId, altPlayer: args.player
 		);
 	}
 
-	public override void preUpdate() {
-		base.preUpdate();
-		if (frameIndex % 2 == 1) {
-			alpha = 0.125f;
-		} else {
-			alpha = 1f;
-		}
-	}
-
-	public override void postUpdate() {
-		base.postUpdate();
-		if (owner?.character != null) {
-			incPos(owner.character.deltaPos);
-		}
-	}
+	
 }

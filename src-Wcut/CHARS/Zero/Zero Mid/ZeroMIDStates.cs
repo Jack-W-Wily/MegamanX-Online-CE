@@ -91,8 +91,12 @@ public class ZeroGrabEX : CharState {
 
 		if (stateTime > 0.5f && !character.sprite.name.Contains("end") ) {
 			character.changeSpriteFromName("grab_ex_end", true);
+			normalCtrl = true;
+			attackCtrl = true;
+			spcCancel = true;
 		}
 
+		
 
 
 		base.update();
@@ -118,6 +122,105 @@ public class ZeroGrabEX : CharState {
 }
 
 
+
+
+
+public class ZeroGrabEXAir : CharState {
+
+
+	private float specialPressTime;
+
+	public float pushBackSpeed;
+
+	public float soundCooldown;
+
+	public ZeroGrabEXAir(string transitionSprite = "")
+		: base("rekkoha", "", "", transitionSprite) {
+		airMove = true;
+	}
+
+	public override void update() {
+		Helpers.decrementTime(ref soundCooldown);
+		if (!character.grounded && pushBackSpeed > 0) {
+			character.useGravity = false;
+			character.move(new Point(-60 * character.xDir, -pushBackSpeed * 2f));
+			pushBackSpeed -= 7.5f;
+		} else {
+			if (!character.grounded) {
+				character.move(new Point(-30 * character.xDir, 0));
+			}
+			character.useGravity = true;
+		}
+
+		if (character.grounded && !once) {
+				once = true;
+			character.shakeCamera(sendRpc: true);
+			character.playSound("crash", forcePlay: false, sendRpc: true);
+			new MechFrogStompShockwave(new XBuster(),
+				character.pos.addxy(6 * character.xDir, 0f), character.xDir, player,
+				player.getNextActorNetId(), rpc: true);
+		}
+
+
+
+		base.update();
+		Helpers.decrementTime(ref specialPressTime);
+		if (character.isAnimOver()) {
+			character.changeToIdleOrFall();
+		}
+	}
+
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+		if (!character.grounded) {
+			character.stopMoving();
+			pushBackSpeed = 100;
+		}
+		//character.playSound("rocketPunch", forcePlay: false, sendRpc: true);
+	}
+
+	public override void onExit(CharState? newState) {
+		base.onExit(newState);
+		character.useGravity = true;
+	}
+}
+
+
+
+
+
+public class OvosFritosZero : CharState {
+
+	bool dropDown;
+	public OvosFritosZero() : base("ovos_fritos") {
+		enterSound = "zeroLeapSNDx4";
+		specialId = SpecialStateIds.AxlRoll;
+		canSpecialCancel = true;
+	}
+
+	public override void update() {
+		base.update();
+
+		if (!character.grounded && stateTime > 0.05f) {
+			exitOnLanding = true;
+		}
+		if (!character.grounded) {
+		
+			character.move(new Point(character.xDir * 100, 0));
+		}
+
+	}
+
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+		character.vel.y = -character.getJumpPower();
+	}
+
+	public override void onExit(CharState? newState) {
+		base.onExit(newState);
+		specialId = SpecialStateIds.None;
+	}
+}
 
 
 

@@ -39,6 +39,14 @@ public class MegamanX : Character {
 		legArmor > 0 &&
 		helmetArmor > 0
 	);
+	
+
+	
+	public XSaveData saveData {
+		get {
+			return XSaveData.SaveData;
+		}
+	}
 
 	public bool hyperChestActive;
 	public bool hyperArmActive;

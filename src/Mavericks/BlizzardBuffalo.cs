@@ -224,6 +224,8 @@ public class BBuffaloIceProj : Projectile {
 			other.getHitPointSafe(), 1, hitNormal.byteAngle, this,
 			owner, owner.getNextActorNetId(), rpc: true
 		);
+
+		
 	}
 
 	public override void onHitDamagable(IDamagable damagable) {

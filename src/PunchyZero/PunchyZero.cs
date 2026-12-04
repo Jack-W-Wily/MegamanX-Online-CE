@@ -105,6 +105,11 @@ public class PunchyZero : Character {
 			updateAwakenedAura();
 		}
 
+		if (OverDrive) {
+			freeBusterShots = 1;
+			parryCooldown = 0;
+		}
+
 		
 		if (!Global.level.isHyper1v1()) {
 			if (isBlack) {
@@ -220,8 +225,8 @@ public class PunchyZero : Character {
 
 	public bool Supers() {
 		if (!player.input.isHeld(Control.Down, player)
-		&& player.input.isR2Pressed(player) && player.superAmmo > 15) {
-			player.superAmmo -= 16;
+		&& player.input.isR2Pressed(player) && player.superAmmo > 10) {
+			player.superAmmo -= 10;
 			changeState(new ZX1AkaBuster(), true);
 		} 
 
@@ -236,7 +241,7 @@ public class PunchyZero : Character {
 	}
 
 	public override bool canCharge() {
-		return (player.currency > 0 || freeBusterShots > 0) && donutsPending == 0 && !isInvulnerableAttack();
+		return (player.superAmmo > 0 || freeBusterShots > 0) && donutsPending == 0 && !isInvulnerableAttack();
 	}
 
 	public override bool chargeButtonHeld() {
@@ -435,6 +440,12 @@ public class PunchyZero : Character {
 	public override bool attackCtrl() {
 
 		
+
+		if (player.input.isL2Held(player) && player.input.isPressed(Control.Dash, player)) {
+			changeState(new WcutGenericDodgeF(), true);	
+		}
+
+
 		if (donutsPending != 0) {
 			return false;
 		}
@@ -862,7 +873,55 @@ public class PunchyZero : Character {
 		return 45;
 	}
 
+	
+	(float twitch, float grow, int time) omegaAura = new(0.015f, 0, 0);
+
+	void updateOmegaAura() {
+		omegaAura.twitch -= 0.05f;
+		if (omegaAura.twitch < 0.05)
+			omegaAura.twitch = 0.15f;
+
+		if (omegaAura.time >= 0 && omegaAura.time < 50)
+			omegaAura.grow += 0.0025f;
+		else if (omegaAura.time >= 55 && omegaAura.time < 105)
+			omegaAura.grow -= 0.0025f;
+
+		omegaAura.time++;
+		if (omegaAura.time > 110) {
+			omegaAura.time = 0;
+		}
+	}
+
+
+
 	public override void render(float x, float y) {
+
+
+		// For drawing the growing aura that LastStand and Eigengrau Zero uses.
+		if (visible && OverDrive) {
+			// Position to draw the sprite to.
+			float auraSize = 1 + omegaAura.twitch + omegaAura.grow;
+			float drawX = pos.x + x + (float)xDir * currentFrame.offset.x * auraSize;
+			float drawY = pos.y + y + (float)yDir * currentFrame.offset.y * auraSize + 1;
+
+			float auraAlpha2 = 0.75f;
+			
+
+			// Draw aura.
+			Global.sprites[sprite.name].draw(
+				sprite.frameIndex,
+				drawX, drawY,
+				xDir, yDir,
+				null, auraAlpha2,
+				auraSize,
+				auraSize,
+				zIndex - 1,
+				player.omegaAuraShaderRed
+			);
+			updateOmegaAura();
+		}
+
+
 		if (isViral && visible) {
 			addRenderEffect(RenderEffectType.Trail);
 		} else {
