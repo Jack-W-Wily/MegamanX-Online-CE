@@ -290,21 +290,19 @@ public class PunchyZero : Character {
 		if (chargeLevel == 1) {
 			currencyUse = 1;
 			playSound("buster2", sendRpc: true);
-			new ZBuster2Proj(
+			new ZBuster3Proj(
 				shootPos, xDir, this, player, player.getNextActorNetId(), rpc: true
 			);
 		} else if (chargeLevel == 2) {
 			currencyUse = 1;
 			playSound("buster2X3", sendRpc: true);
-			new ZBuster3Proj(
+			new ZBuster4Proj(
 				shootPos, xDir, this, player, player.getNextActorNetId(), rpc: true
 			);
 		} else if (chargeLevel == 3 || chargeLevel >= 4) {
 			currencyUse = 1;
 			playSound("buster3X3", sendRpc: true);
-			new ZBuster4Proj(
-				shootPos, xDir, this, player, player.getNextActorNetId(), rpc: true
-			);
+			new RedBuster(shootPos, xDir,0, this, player, player.getNextActorNetId(), true);
 		}
 		if (currencyUse > 0) {
 			if (freeBusterShots > 0) {
@@ -695,15 +693,15 @@ public class PunchyZero : Character {
 				highPiority = true
 			},
 			(int)MeleeIds.Grab => new GenericMeleeProj(
-				meleeWeapon, projPos, ProjIds.GenericWCUTGrabProjID, player, 2, 0, 10,
-				addToLevel: addToLevel, hitSound : "kofhtsnd_punch1"
+				meleeWeapon, projPos, ProjIds.GenericWCUTGrabProjID, player, 2, 0, 70,
+				addToLevel: addToLevel, hitSound : "kofhtsnd_grab1"
 			),
 			(int)MeleeIds.Punch => new GenericMeleeProj(
 				meleeWeapon, projPos, ProjIds.PZeroPunch, player,2, Global.halfFlinch, 15,
 				addToLevel: addToLevel, clashTier: ClashTier.Weak, hitSound : "kofhtsnd_punch1"
 			),
 			(int)MeleeIds.Punch2 => new GenericMeleeProj(
-				meleeWeapon, projPos, ProjIds.PZeroPunch2, player, 2, Global.halfFlinch + 4, 15,
+				meleeWeapon, projPos, ProjIds.PZeroPunch2, player, 2, Global.halfFlinch + 6, 15,
 				addToLevel: addToLevel, clashTier: ClashTier.Weak, hitSound : "kofhtsnd_punch2"
 			),
 			(int)MeleeIds.Uppercut2 => new GenericMeleeProj(
@@ -711,11 +709,11 @@ public class PunchyZero : Character {
 				addToLevel: addToLevel, clashTier: ClashTier.Weak, hitSound : "kofhtsnd_punch2", isLiftProjectile: true
 			),
 			(int)MeleeIds.Spin => new GenericMeleeProj(
-				meleeWeapon, projPos, ProjIds.PZeroSenpuukyaku, player, 2, Global.defFlinch,
-				addToLevel: addToLevel, hitSound : "kofhtsnd_punch1"
+				meleeWeapon, projPos, ProjIds.PZeroSenpuukyaku, player, 0.5f, Global.defFlinch, 4,
+				addToLevel: addToLevel, hitSound : "kofhtsnd_punch1", isJuggleProjectile: true
 			),
 			(int)MeleeIds.AirKick => new GenericMeleeProj(
-				meleeWeapon, projPos, ProjIds.PZeroAirKick, player, 3, Global.halfFlinch, 15,
+				meleeWeapon, projPos, ProjIds.PZeroAirKick, player, 3, Global.halfFlinch + 4, 15, isJuggleProjectile: true,
 				addToLevel: addToLevel, clashTier: ClashTier.Weak, hitSound : "kofhtsnd_punch1", isLiftProjectile: true
 			),
 			(int)MeleeIds.Uppercut => new GenericMeleeProj(
@@ -731,22 +729,22 @@ public class PunchyZero : Character {
 				addToLevel: addToLevel, hitSound : "kofhtsnd_punch1"
 			),
 			(int)MeleeIds.DropKickBounce => new GenericMeleeProj(
-				DropKickWeapon.staticWeapon, projPos, ProjIds.GBDKick, player, 2, Global.halfFlinch,
-				addToLevel: addToLevel, hitSound : "kofhtsnd_punch1"
+				DropKickWeapon.staticWeapon, projPos, ProjIds.GBDKick, player, 2, Global.halfFlinch + 7,
+				addToLevel: addToLevel, hitSound : "kofhtsnd_punch1", isJuggleProjectile : true
 			),
 			(int)MeleeIds.Parry => new GenericMeleeProj(
 				parryWeapon, projPos, ProjIds.PZeroParryStart, player, 0, 0, 0,
 				addToLevel: addToLevel
 			),
 			(int)MeleeIds.ParryAttack => (new GenericMeleeProj(
-				parryWeapon, projPos, ProjIds.PZeroParryAttack, player, 4, Global.defFlinch,
+				parryWeapon, projPos, ProjIds.PZeroParryAttack, player, 4, Global.superFlinch,
 				addToLevel: addToLevel, hitSound : "kofhtsnd_megapunch1"
 			) {
 				netcodeOverride = NetcodeModel.FavorDefender
 			}),
 			(int)MeleeIds.BurnKnuckle => (new GenericMeleeProj(
 				parryWeapon, projPos, ProjIds.HeavyPush, player, 3, 0,
-				addToLevel: addToLevel, hitSound : "kofhtsnd_megapunch1"
+				addToLevel: addToLevel, hitSound : "kofhtsnd_megapunch1",  hitspark : "hitspark_3"
 			) {
 				netcodeOverride = NetcodeModel.FavorDefender
 			}),

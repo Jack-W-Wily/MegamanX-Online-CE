@@ -72,7 +72,8 @@ public class ParasiticBombProj : Projectile {
 		weapon = ParasiticBomb.netWeapon;
 		vel = new Point(200 * xDir, 0);
 		damager.damage = 2;
-		damager.flinch = Global.halfFlinch;
+		damager.hitCooldown = 30;
+		damager.flinch = Global.defFlinch;
 		maxTime = 0.6f;
 		projId = (int)ProjIds.ParasiticBomb;
 		destroyOnHit = true;

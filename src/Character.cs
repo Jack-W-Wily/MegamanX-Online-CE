@@ -2747,13 +2747,18 @@ public partial class Character : Actor, IDamagable {
 	}
 
 	public void paralize(float timeToParalize = 120) {
-		if (!ownedByLocalPlayer || isStunImmune() || stunInvulnTime > 0) {
+		if (!ownedByLocalPlayer || isStunImmune()) {
 			return;
 		}
+
+		if (stunInvulnTime > 0 && charState is not GenericStun) {
+		changeState(new Hurt(xDir, 20, false, (charState as Hurt)?.flinchYPos ?? 0), true);
+		} else {
 		paralyzedMaxTime = timeToParalize;
 		paralyzedTime = timeToParalize;
 		if (charState is not GenericStun) {
 			changeState(new GenericStun(), true);
+		}
 		}
 	}
 
@@ -2876,7 +2881,7 @@ public partial class Character : Actor, IDamagable {
 	public virtual bool isFlinchImmune() {
 		return (
 			isStatusImmune() || isInvulnerable() || isNonDamageStatusImmune() ||
-			charState.superArmor || charState.invincible ||
+			charState.superArmor || charState.invincible || charState.armoredHits > 0 ||
 			isVaccinated()
 		);
 	}
@@ -4272,7 +4277,10 @@ public partial class Character : Actor, IDamagable {
 		
 	//	} else {
 
-			
+			if (charState.armoredHits > 0) {
+				charState.armoredHits--;
+				
+			}
 		if (bonusHealth > 0) {
 			bonusHealth -= damage;
 			isNodamage = false;
@@ -4458,6 +4466,11 @@ public partial class Character : Actor, IDamagable {
 
 			if (killer != null && killer != player && killer != Player.stagePlayer) {
 				killer.addKill();
+
+				if (killer.character != null && isWCUTBoss) {
+					addHealth(20);
+					bonusHealth += 20;
+				}
 				if (killer.character != null && killer.character is Vile vavakiller) {
 					if (vavakiller is VAVA1) {
 						vavakiller.playSound("killConfirmMK1");

@@ -285,6 +285,10 @@ public class GBDTonfaCharge : CharState {
 
 	public override void update() {
 		base.update();
+
+		if (character.vel.y > 0) {
+			character.vel.y = 10;
+		}
 		if (character.isAnimOver()) {
 			character.changeToIdleOrFall();
 		}
@@ -295,7 +299,7 @@ public class GBDTonfaCharge : CharState {
 			once = true;
 			}
 		}
-
+		
 
 		if (!player.input.isR2Held(player)) {
 			if (character.frameIndex != 3) {
@@ -319,11 +323,10 @@ public class GBDTonfaCharge : CharState {
 	}
 	public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);
-		character.useGravity = false;
+		
 	}
 	public override void onExit(CharState? newState) {
 		base.onExit(newState);
-		character.useGravity = true;
 
 	}
 
@@ -347,6 +350,12 @@ public class GBDTonfaAttackF : CharState {
 			second = true;
 			sprite = "tonfa_f2";
 			character.playSound("recoilRod1", true);
+		}
+
+		if (second) {
+			if (player.input.isHeld(Control.Up, player) && player.input.isR2Pressed(player) && character.frameIndex > 2) {
+				character.changeState(new GBDTonfaAttackU(), true);
+				}
 		}
 
 		if (character.isAnimOver()) {
@@ -401,6 +410,8 @@ public class GBDTonfaAttackFCharged : CharState {
 public class GBDTonfaAttackU : CharState {
 
 	bool second;
+
+	bool third;
 	public GBDTonfaAttackU() : base("tonfa_u") {
 	enterSound = "recoilRod1";
 	}
@@ -415,9 +426,9 @@ public class GBDTonfaAttackU : CharState {
 			character.playSound("recoilRod1", true);
 		}
 
-		if (player.input.isR2Pressed(player) && second && character.frameIndex > 2) {
+		if (player.input.isR2Pressed(player) && second && character.frameIndex > 2 && !third) {
 			character.changeSpriteFromName("tonfa_overhead", true);
-			second = true;
+			third = true;
 			sprite = "tonfa_overhead";
 			character.slideVel = character.xDir * character.getDashSpeed() ;
 			character.playSound("recoilRod1", true);

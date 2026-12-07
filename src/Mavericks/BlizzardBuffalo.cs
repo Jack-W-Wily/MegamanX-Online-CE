@@ -67,6 +67,7 @@ public class BlizzardBuffalo : Maverick {
 			new BBuffaloShootAI(isStriker: true),
 			new BBuffaloShootBeamState(),
 			new BBuffaloDashState(),
+			new BBuffaloDashGrabState(),
 		];
 	}
 
@@ -561,6 +562,91 @@ public class BBuffaloDashState : BuffaloMState {
 		if (player.input.isBPressed(player)) {
 			maverick.changeSpriteFromName("dash_grab", false);
 		}
+	}
+
+	public Character? getVictim() {
+		if (victim == null) return null;
+		if (!victim.sprite.name.EndsWith("_grabbed")) {
+			return null;
+		}
+		return victim;
+	}
+
+	public void crashAndDamage() {
+		/*
+		if (getVictim() != null)
+		{
+			(maverick as BlizzardBuffalo).meleeWeapon.applyDamage(victim, false, maverick, (int)ProjIds.BBuffaloCrash, sendRpc: true);
+		}
+		*/
+
+		new BBuffaloCrashProj(
+			maverick.pos, maverick.xDir, frozenBuffalio,
+			player, player.getNextActorNetId(), rpc: true
+		);
+		maverick.playSound("crashX3", sendRpc: true);
+		maverick.shakeCamera(sendRpc: true);
+	}
+
+	public override bool trySetGrabVictim(Character grabbed) {
+		if (victim == null) {
+			victim = grabbed;
+			maverick.changeSpriteFromName("dash_grab", false);
+		}
+		return true;
+	}
+
+	public override void onExit(MaverickState newState) {
+		base.onExit(newState);
+		victim?.releaseGrab(maverick);
+	}
+}
+
+
+
+public class BBuffaloDashGrabState : BuffaloMState {
+	float dustTime;
+	Character? victim;
+	public BBuffaloDashGrabState() : base("dash_grab", "dash_start") {
+	}
+
+	public override void update() {
+		base.update();
+
+		if (inTransition()) return;
+
+		Helpers.decrementTime(ref dustTime);
+		if (dustTime == 0) {
+			new Anim(maverick.pos.addxy(-maverick.xDir * 30, 0), "dust", maverick.xDir, null, true) { vel = new Point(0, -25) };
+			dustTime = 0.1f;
+		}
+
+		if (!player.ownedByLocalPlayer) return;
+
+		var move = new Point(150 * maverick.xDir, 0);
+
+		var hitGround = Global.level.checkTerrainCollisionOnce(maverick, move.x * Global.spf * 5, 20);
+		if (hitGround == null) {
+			maverick.changeToIdleOrFall();
+			return;
+		}
+
+		var hitWall = Global.level.checkTerrainCollisionOnce(maverick, maverick.xDir * 20, -5);
+		if (hitWall?.isSideWallHit() == true) {
+			crashAndDamage();
+			maverick.changeState(new MIdle());
+			return;
+		}
+
+		maverick.move(move);
+
+		if (isHoldStateOver(1, 4, 2, Control.Dash)) {
+			maverick.changeToIdleOrFall();
+			return;
+		}
+		
+			
+		
 	}
 
 	public Character? getVictim() {

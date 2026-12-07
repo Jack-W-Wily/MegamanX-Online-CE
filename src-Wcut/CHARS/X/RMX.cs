@@ -525,7 +525,7 @@ public class RockmanX : MegamanX {
 			
 			(int)MeleeIds.NovaStrikeForce => new GenericMeleeProj(
 				HyperNovaStrike.netWeapon, projPos, ProjIds.BurensenEND, player,
-				12, Global.defFlinch, 30, addToLevel: addToLevel
+				12, 0, 30, addToLevel: addToLevel
 			),
 
 			(int)MeleeIds.GrabKickLV1 => new GenericMeleeProj(

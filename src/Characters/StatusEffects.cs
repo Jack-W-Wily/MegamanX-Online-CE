@@ -89,7 +89,7 @@ public class Hurt : CharState {
 
 
 		
-		if ( stateTime > 4 && character.isWCUTBoss) {
+		if ( stateTime > 5) {
 				character.invulnTime = 0.5f;
             
 			character.changeToIdleOrFall();
@@ -219,7 +219,7 @@ public class GenericStun : CharState {
 			canPlayStaticSound = false;
 		}
 		reduceStunFrames(ref character.paralyzedTime);
-		character.stunInvulnTime = 2;
+		character.stunInvulnTime = 0.5f;
 		character.useGravity = false;
 		if (paralyzeAnim == null && character.paralyzedTime > 0) {
 			paralyzeAnim = new Anim(

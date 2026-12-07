@@ -78,6 +78,7 @@ public class NeonTiger : Maverick {
 		return [
 			new NeonTClawState(false),
 			new NeonTShootState(),
+			new NeonTClawState(isSecond: false),
 			new NeonTDashClawState()
 		];
 	}

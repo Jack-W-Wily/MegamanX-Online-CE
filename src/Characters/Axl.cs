@@ -468,17 +468,16 @@ public class Axl : Character {
         }
 
 
-
+		
 			// For String Cancels
-		if (sprite.name.Contains("string")) {
+		if (sprite.name.Contains("string") || charState is DodgeRoll or EvasionBarrageWA
+		or AxlString1WA or AxlString2WA or AxlString3WA or AxlString4WA or AxlString5WA or RisingBarrageWA or RainStormWA or TailShotWA or OcelotSpin) {
 			if (player.input.checkDoubleTap(Control.Dash) &&
 				player.input.isPressed(Control.Dash, player) && canDash() && flag == null
 			) {
 				changeState(new DodgeRoll(), true);
 			}
-			if (//(wasGrounded || grounded) && 
-				// There's no need for this move to be Grounded only 
-			 player.input.isHeld(Control.Up, player) &&
+			if (player.input.isHeld(Control.Up, player) &&
 				player.input.isPressed(Control.Jump, player)
 			) {
 				changeState(new AxlFlashKick(), true);
@@ -487,12 +486,12 @@ public class Axl : Character {
 		}
 		// For Cancels on Dodgeroll
 		if (charState is DodgeRoll) {
-			if (player.input.isHeld(Control.Up, player)
-				&& player.input.isPressed(Control.Jump, player)) {
+			if (player.input.isHeld(Control.Up, player)) {
 				changeState(new AxlFlashKick(), true);
 			}
-				if (player.input.isPressed(Control.Special1, player)) {
-					changeState(new EvasionBarrage(), true);
+			
+			if (player.input.isPressed(Control.Special1, player)) {
+					changeState(new EvasionBarrageWA(), true);
 			}
 		}
 		// Weapon update.
@@ -593,6 +592,14 @@ public class Axl : Character {
 			axl.changeState(new RainStormWA(), true);
 			return true;
 		}
+
+		if (player.input.isL2Held(player)&& player.input.isPressed(Control.Dash, player)
+		) {
+			changeState(new DodgeRoll(), true);;
+			return true;
+		}
+
+
 		// Negative edge inputs.
 		if (axl.grounded && inputDir.y == -1 && axl.charState is not RisingBarrageWA && (
 				axl.charState is Dash or AirDash ||
@@ -603,20 +610,19 @@ public class Axl : Character {
 			return true;
 		}
 		if (specialPressed ) {
+				if (player.input.isLeftOrRightHeld(player)) {
+					changeState(new AxlString1WA(), true);
+					return true;
+				}
+				else if (specialPressed && axl.grounded && player.input.isHeld(Control.Up, player)) {
+					changeState(new TailShotWA(), true);
+				} else {
 			
-				changeState(new TailShotWA(), true);
-				return true;
+				changeState(new OcelotSpin(), true);
+				}
+				
 
 			} 
-			
-		if (specialPressed && axl.grounded && inputDir.y == 1 && axl.charState is not OcelotSpin) {
-			changeState(new OcelotSpin(), true);
-			return true;
-		}
-		//if (specialPressed && ammo > 0) {
-		//	axl.changeState(new EvasionBarrage(), true);
-		//	return true;
-		//}
 		return false;
 	}
 
@@ -1094,7 +1100,7 @@ public class Axl : Character {
 		base.render(x, y);
 
 
-		if (OverDrive && visible) {
+		if (OverDrive && visible || iframesTime > 0) {
 			addRenderEffect(RenderEffectType.Trail);
 		} else {
 			removeRenderEffect(RenderEffectType.Trail);
@@ -1443,37 +1449,37 @@ public class Axl : Character {
 			),
 			MeleeIds.OcelotSpin => new GenericMeleeProj(
 				ShotgunIce.netWeapon, pos, ProjIds.ZSaber1, player,
-				1, Global.halfFlinch, 4, clashTier: ClashTier.Weak, isJuggleProjectile: true,
+				1, Global.defFlinch, 5, clashTier: ClashTier.Weak, isJuggleProjectile: true,
 				addToLevel: addToLevel
 			),
 			MeleeIds.TailShot => new GenericMeleeProj(
-				FireWave.netWeapon, pos, ProjIds.FireWave, player,
-				3, Global.defFlinch, isJuggleProjectile: true,
+				FireWave.netWeapon, pos, ProjIds.ZSaber2, player,
+				2, Global.defFlinch, 10, isJuggleProjectile: true,
 				addToLevel: addToLevel
 			),
 			MeleeIds.String1 => new GenericMeleeProj(
-				FireWave.netWeapon, pos, ProjIds.ShotgunIce, player,
-				2, Global.defFlinch, 6,
+				FireWave.netWeapon, pos, ProjIds.ZSaber3, player,
+				1, Global.defFlinch +2, 10,
 				addToLevel: addToLevel
 			),
 			MeleeIds.String2 => new GenericMeleeProj(
-				FireWave.netWeapon, pos, ProjIds.VirusSlash, player,
-				2, Global.defFlinch, 6,
+				FireWave.netWeapon, pos, ProjIds.ZSaber1, player,
+				1, Global.defFlinch +2, 10,
 				addToLevel: addToLevel
 			),
 			MeleeIds.String3 => new GenericMeleeProj(
-				FireWave.netWeapon, pos, ProjIds.AcidBurst, player,
-				2, Global.defFlinch, 5,
+				FireWave.netWeapon, pos, ProjIds.ZSaber2, player,
+				1, Global.defFlinch +2, 10,
 				addToLevel: addToLevel
 			),
 			MeleeIds.String4 => new GenericMeleeProj(
-				FireWave.netWeapon, pos, ProjIds.Raijingeki2, player,
-				2, 0, 6,
+				FireWave.netWeapon, pos, ProjIds.ElectricShock, player,
+				1, 0, 10,
 				addToLevel: addToLevel
 			),
 			MeleeIds.String5 => new GenericMeleeProj(
 				FireWave.netWeapon, pos, ProjIds.BurensenEND, player,
-				2, 0, 6,
+				2, 0, 10,
 				addToLevel: addToLevel
 			),
 			

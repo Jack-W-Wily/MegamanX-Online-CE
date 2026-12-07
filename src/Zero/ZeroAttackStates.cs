@@ -106,6 +106,46 @@ public class ZeroSlash3State : ZeroGenericMeleeState {
 	}
 }
 
+
+
+public class Tenkuha : ZeroGenericMeleeState {
+	public Tenkuha() : base("tenkuha") {
+		sound = "saber1";
+		airSprite = "tenkuha";
+		landSprite = "attack_air_ground";
+		soundFrame = 3;
+		comboFrame = 7;
+
+		airMove = true;
+		canJump = true;
+		exitOnLanding = !Options.main.slashGroundSprite;
+		useDashJumpSpeed = true;
+		canStopJump = false;
+		canSpecialCancel = true;
+	}
+
+	public override void update() {
+		base.update();
+		if (character.sprite.frameIndex >= comboFrame && !character.grounded) {
+			attackCtrl = true;
+		}
+
+		
+	}
+
+
+	
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+	
+
+		
+	}
+
+
+}
+
+
 public class ZeroAirSlashState : ZeroGenericMeleeState {
 	public ZeroAirSlashState() : base("attack_air") {
 		sound = "saber1";
@@ -161,6 +201,14 @@ public class ZeroRollingSlashtate : ZeroGenericMeleeState {
 
 	public override void update() {
 		base.update();
+
+
+		if (player.input.isR2Pressed(player) && spcCancel) {
+					character.vel.y = -character.getJumpPower() ;
+					character.changeState(new Tenkuha(), true);
+				
+		}
+
 
 		if (zero is not ZeroEND){
 			if (!character.OverDrive){
@@ -249,6 +297,12 @@ public override bool altCtrlUpdate(bool[] ctrls) {
 
 	public override void update() {
 		base.update();
+			if (character.isAnimOver()) {
+			character.changeToIdleOrFall();
+		}
+		if (character.sprite.name.Contains("air")) {
+			if (character.frameIndex > 9)character.changeToIdleOrFall();
+		}
 		if (Global.customSettings?.zeroSpeedGlitch == true) {
 			if (!SlideOnce && stateTime > 0.2f){
 				if (player.input.isHeld(Control.Dash,player) && player.input.isPressed(Control.Shoot,player) ){
@@ -258,6 +312,16 @@ public override bool altCtrlUpdate(bool[] ctrls) {
 			}
 		}
 	}
+
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+		
+		if (player.input.isHeld(Control.Down,player) ){
+			character.changeSpriteFromName("attack_air2", true);
+		}
+	}
+
+
 
 }
 
@@ -271,6 +335,21 @@ public class ZeroShippuugaState : ZeroGenericMeleeState {
 		
 		altCtrls[1] = true;
 	}
+
+
+	public override void update() {
+		base.update();
+		if (character.isAnimOver()) {
+			character.changeToIdleOrFall();
+		}
+
+		if (character.frameIndex > 3 && player.input.isBPressed(player)) {
+			character.changeState(new Raijingeki(true), true);
+		}
+	}
+
+
+
 }
 
 

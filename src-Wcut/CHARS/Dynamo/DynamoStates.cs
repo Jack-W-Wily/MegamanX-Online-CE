@@ -447,7 +447,7 @@ public class DynamoUpperCut : CharState {
 	bool jumpedYet;
 
 	public DynamoUpperCut() : base("uppercut_slash") {
-		superArmor = true;
+		armoredHits = 3;
 		useDashJumpSpeed = true;
 		canSpecialCancel = true;
 	}
@@ -481,7 +481,6 @@ public class DynamoBoomerang : CharState {
 	public float pushBackSpeed;
 
 	public DynamoBoomerang() : base("throw_boomerang") {
-		superArmor = true;
 		normalLockAlt = true;
 	}
 
@@ -798,7 +797,7 @@ public class DynamoBladeDash : CharState {
 	Anim? proj;
 
 	public DynamoBladeDash() : base("bladedash", "", "", "") {
-		superArmor = true;
+		armoredHits = 2;
 		enterSound = "dynamoslide";
 		immuneToWind = true;
 	}

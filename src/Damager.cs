@@ -313,6 +313,7 @@ public class Damager {
 					break;
 				case (int)ProjIds.SpreadShot:
 				case (int)ProjIds.ElectricShock:
+				case (int)ProjIds.PlasmaGunProj:
 				case (int)ProjIds.MK2StunShot:
 				case (int)ProjIds.HighmaxStunShot:
 				case (int)VAVA2ProjIds.ThunderBolt:
@@ -526,6 +527,10 @@ public class Damager {
 					break;
 				case (int)ProjIds.Ryuenjin:
 					character.addBurnTime(owner, RyuenjinWeapon.staticWeapon, 2);
+					break;
+				case (int)ProjIds.Ryuenjin2:
+					character.addBurnTime(owner, RyuenjinWeapon.staticWeapon, 2);
+					character.changeState(new PushedOver(character.pos.x < damagingActor?.pos.x ? -1 : 1), true);
 					break;
 				case (int)ProjIds.FlameBurner:
 					character.addBurnTime(owner, new FlameBurner(0), 0.5f);
@@ -925,6 +930,9 @@ public class Damager {
 					if (attacker.charState is SigmaGrabStart) {
 						attacker.changeState(new SigmaGrabEX());
 					}
+					if (attacker.charState is SigmaDashGrab) {
+						attacker.changeState(new SigmaVampireGrab());
+					}
 					if (attacker.charState is ZeroGrabStart) {
 						attacker.changeState(new ZeroGrabEX());
 					}	
@@ -1048,6 +1056,11 @@ public class Damager {
 					flinch = 0;
 					character.playSound("m10ding");
 			
+			}
+
+			if ( projId == (int)ProjIds.RedBuster) {
+				character.changeState(new PushedOver2(owner.character.xDir), true);
+				character.shakeCamera();
 			}
 
 
@@ -1518,6 +1531,9 @@ public class Damager {
 					if (attacker.charState is SigmaGrabStart) {
 						attacker.changeState(new SigmaGrabEX());
 					}
+					if (attacker.charState is SigmaDashGrab) {
+						attacker.changeState(new SigmaVampireGrab());
+					}
 					if (attacker.charState is ZeroGrabStart) {
 						attacker.changeState(new ZeroGrabEX());
 					}	
@@ -1790,7 +1806,7 @@ public class Damager {
 				// For WCUT Block to work
 			if ((maverick.sprite.name.Contains("block") || maverick.state is MGuard) && damage > 0 && !isArmorPiercing(projId)) {
 				if (!hitFromBehind(maverick, damagingActor, owner, projId)) {
-					damage--;
+					damage = damage * 0.5f;
 					flinch = 0;
 					if (damage < 3) {
 						damage = 0;

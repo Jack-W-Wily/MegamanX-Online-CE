@@ -471,7 +471,7 @@ public class GBD : Character {
 
 		if (sprite.name.Contains("kick") && !isBike) {
 			
-			return new GenericMeleeProj(new RakukojinWeapon(), centerPoint, ProjIds.GBDKick, player, 2f, 20, 5f, clashTier: ClashTier.Weak, addToLevel: true, hitSound : "kofhtsnd_clamp2");
+			return new GenericMeleeProj(new RakukojinWeapon(), centerPoint, ProjIds.GBDKick, player, 2f, 20, 15f, clashTier: ClashTier.Weak, addToLevel: true, hitSound : "kofhtsnd_clamp2");
 			
 		}
 		 if (  sprite.name.Contains("grab") && !sprite.name.Contains("ex") )

@@ -20,8 +20,7 @@ public class ZainUPParryMeleeState : CharState {
 	Actor counterAttackTarget;
 	float damage;
 	public ZainUPParryMeleeState(Actor counterAttackTarget, float damage) : base("unpo_parry_attack") {
-		// invincible = true;
-		superArmor = true;
+		armoredHits = 3;
 		this.counterAttackTarget = counterAttackTarget;
 		this.damage = damage;
 	}
@@ -291,7 +290,7 @@ public class ZainUPParryProjState : CharState {
 
 public class ZainParryStartState : CharState {
 	public ZainParryStartState() : base("parry_start", "", "", "") {
-		superArmor = true;
+		armoredHits = 3;
 	}
 
 	public override void update() {
@@ -400,7 +399,7 @@ public class ZainParryMeleeState : CharState {
 
 public class ZainDashParryState : CharState {
 	public ZainDashParryState() : base("parry_start", "", "", "") {
-		superArmor = true;
+		armoredHits = 3;
 		airMove = true;
 	}
 
@@ -520,7 +519,7 @@ public class ZainShinGroundStab : CharState {
 	public ZainShinGroundStab(string transitionSprite = "")
 		: base("groundstab", "", "", transitionSprite) {
 		airMove = true;
-		superArmor = true;
+		armoredHits = 3;
 		enterSound = "dbzpunchwave_1";
 		canSpecialCancel = true;
 	}
@@ -574,7 +573,7 @@ public class ZainShinGroundStab : CharState {
 
 public class ZainParryShinStartState : CharState {
 	public ZainParryShinStartState() : base("super_parry", "", "", "") {
-		superArmor = true;
+		armoredHits = 3;
 	}
 
 	public override void update() {
@@ -783,9 +782,7 @@ public class ZainProjSwingState : CharState {
 		this.grounded = grounded;
 		landSprite = "slash";
 		this.shootProj = shootProj;
-		if (shootProj) {
-			superArmor = true;
-		}
+		
 		airMove = true;
 		useDashJumpSpeed = true;
 		bonusAttackCtrl = true;
@@ -1028,7 +1025,7 @@ public class ZainGrab : CharState {
 		: base("grab_2", "", "", transitionSprite)
 	{
 	airMove = true;
-	superArmor = true;
+	armoredHits = 3;
 	enterSound = "punch1";
 	spcCancel = true;
 	}
@@ -1149,7 +1146,7 @@ public class ZainGrabStab : CharState {
 		: base("stabgrab", "", "", transitionSprite) {
 		airMove = true;
 		spcCancel = true;
-		superArmor = true;
+		armoredHits = 3;
 	}
 
 	public override void update() {
@@ -1207,7 +1204,6 @@ public class ZainJab : CharState {
 	{
 	airMove = true;
 	spcCancel = true;
-	superArmor = true;
 }
 
 	public override void update()
@@ -1257,7 +1253,7 @@ public class ZainAirDunk : CharState {
 		: base("air_dunk", "", "", transitionSprite)
 	{
 	airMove = true;
-	superArmor = true;
+	armoredHits = 1;
 	spcCancel = true;
 	bonusAttackCtrl = true;
 }
@@ -1324,7 +1320,7 @@ public class ZainGrabStabEnd : CharState {
 		: base("stabgrab_end", "", "", transitionSprite)
 	{
 	airMove = true;
-	superArmor = true;
+	armoredHits = 3;
 	spcCancel = true;
 	}
 
@@ -1396,7 +1392,7 @@ public class ZainGrabSlash : CharState {
 		: base("grab", "", "", transitionSprite)
 	{
 	airMove = true;
-	superArmor = true;
+	armoredHits = 3;
 	enterSound = "dbzpunchwave_1";
 	spcCancel = true;
 	}

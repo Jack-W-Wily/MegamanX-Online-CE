@@ -75,22 +75,7 @@ public override bool normalCtrl() {
 		}
 		
 		
-		if (player.input.isHeld(Control.Up, player)&&
-		player.input.isHeld(Control.Special2, player)&&
-		player.superAmmo > 13) {
-			changeState(new DragoonRisingFire());
-			player.superAmmo -= 14;
-			
-		}
-
-		if (!player.input.isHeld(Control.Up, player)&&
-		player.input.isHeld(Control.Special2, player)&&
-	
-			player.superAmmo > 13) {
-			changeState(new DragoonSpitFire());
-			player.superAmmo -= 14;
-			
-		}
+		
 		
 	
 		if (player.input.isL2Held(player) && player.input.isAPressed(player) ){
@@ -233,9 +218,24 @@ public override bool attackCtrl() {
 		bool senpukiakuCheck = player.input.checkHadoken(player, xDir, Control.WeaponRight);
 		
 
+		if (player.input.isHeld(Control.Up, player)&&
+		player.input.isHeld(Control.Special2, player)&&
+		player.superAmmo > 13) {
+			changeState(new DragoonRisingFire());
+			player.superAmmo -= 14;
+			
+		}
+
+		if (!player.input.isHeld(Control.Up, player)&&
+		player.input.isHeld(Control.Special2, player)&&
+	
+			player.superAmmo > 13) {
+			changeState(new DragoonSpitFire());
+			player.superAmmo -= 14;
+			
+		}
 		
-		
-		if (hadokenCheck) {
+		if (hadokenCheck && charState is not DragoonShoryuken and not DragoonRising) {
 			changeState(new DragoonHadoukenCrouch(), true);	
 			if (OverDrive){
 			charState.invincible = true;
@@ -245,7 +245,7 @@ public override bool attackCtrl() {
 			}
 			
 		}
-		if (hadokenCheck2) {
+		if (hadokenCheck2 && charState is not DragoonShoryuken and not DragoonRising) {
 			changeState(new DragoonHadouken(), true);
 			if (OverDrive){
 			charState.invincible = true;
@@ -255,7 +255,7 @@ public override bool attackCtrl() {
 			}
 			
 		}
-		if (shoryukenCheck) {
+		if (shoryukenCheck && charState is not DragoonShoryuken and not DragoonRising) {
 			changeState(new DragoonRising(), true);	
 			if (OverDrive){
 			charState.invincible = true;
@@ -265,7 +265,7 @@ public override bool attackCtrl() {
 			}
 			
 		}
-		if (shoryukenCheck2) {
+		if (shoryukenCheck2 && charState is not DragoonShoryuken and not DragoonRising) {
 			changeState(new DragoonShoryuken(isUnderwater()), true);	
 			if (OverDrive){
 			charState.invincible = true;
@@ -275,7 +275,7 @@ public override bool attackCtrl() {
 			}
 			
 		}
-		if (senpukiakuCheck) {
+		if (senpukiakuCheck && charState is not DragoonShoryuken and not DragoonRising) {
 			changeState(new DragoonSenpukiaku(), true);	
 			if (OverDrive){
 			charState.invincible = true;

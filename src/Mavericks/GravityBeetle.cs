@@ -75,6 +75,7 @@ public class GravityBeetle : Maverick {
 			new GBeetleShoot(false),
 			new GBeetleGravityWellState(),
 			new GBeetleDashState(),
+			new GBeetleShoot(true),
 		];
 	}
 

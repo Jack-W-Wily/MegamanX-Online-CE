@@ -244,6 +244,9 @@ public class VAVA2 : Vile {
 	public int radius = 26;
 
 	public float LockDownCD;
+
+
+
 	public override void update() {
 		base.update();
 		if (!ownedByLocalPlayer) {
@@ -1259,6 +1262,14 @@ public float CannonCD;
 
 
 
+		if (sprite.name.Contains("air_raid")) {
+			return new GenericMeleeProj(
+				new VileStomp(), centerPoint, ProjIds.ForceGrabState, player,
+				1f, 50, 15f, isDeflectShield: true, clashTier: ClashTier.Weak, hitSound : "kofhtsnd_clamp1"
+			, addToLevel : true);
+		}
+
+
 
 		if (sprite.name.Contains("vilemk5_stomp")) {
 			proj = new GenericMeleeProj(new VileStomp(),
@@ -1361,7 +1372,7 @@ public float CannonCD;
 
 		if (sprite.name.Contains("green_eyed_lamp")) {
 			return new GenericMeleeProj(
-				new VileStomp(), centerPoint, ProjIds.BlockableWeakLaunch, player,
+				new VileStomp(), centerPoint, ProjIds.Ryuenjin2, player,
 				1f, 0, 5f, isDeflectShield: true, clashTier: ClashTier.Weak
 			, addToLevel : true);
 		}
@@ -1376,10 +1387,10 @@ public float CannonCD;
 		if (sprite.name.Contains("punch_2")) {
 			return new GenericMeleeProj(
 				new VileStomp(), centerPoint, ProjIds.BlockableWeakLaunch, player,
-				2, 0, 15f, isDeflectShield: true, clashTier: ClashTier.Weak, hitSound : "htsnd_slash_deep3"
+				2, 0, 15f, isDeflectShield: true, clashTier: ClashTier.Weak, hitSound : "kofhtsnd_clamp1"
 			, addToLevel : true);
 		}
-		if (sprite.name.Contains("kick") && !sprite.name.Contains("drop") && !sprite.name.Contains("kick_3") && !sprite.name.Contains("super")) {
+		if (sprite.name.Contains("kick") && !sprite.name.Contains("drop") && !sprite.name.Contains("kick_3") && !sprite.name.Contains("super") ) {
 			return new GenericMeleeProj(
 				new VileStomp(), centerPoint, ProjIds.SigmaSwordBlock, player,
 				1, 25, 15f, isDeflectShield: true, clashTier: ClashTier.Weak, hitSound : "kofhtsnd_clamp2"
@@ -1388,7 +1399,7 @@ public float CannonCD;
 		if (sprite.name.EndsWith("superkick_up")
 		) {
 			return new GenericMeleeProj(
-				new VileStomp(), centerPoint, ProjIds.VileAirRaidPlusKnock, player,
+				new VileStomp(), centerPoint, ProjIds.RedBuster, player,
 				2, 0, 15f, isDeflectShield: true, hitSound : "kofhtsnd_clamp2"
 			, addToLevel : true);
 		}
@@ -1437,7 +1448,7 @@ public float CannonCD;
 		if (sprite.name.Contains("spring_grab")) {
 		
 			return new GenericMeleeProj(
-				new VileStomp(), centerPoint, ProjIds.GizmoGrab, player,
+				new VileStomp(), centerPoint, ProjIds.VileMK2Grab2, player,
 				0, 0, 15f, isDeflectShield: true
 			, addToLevel: true);
 		

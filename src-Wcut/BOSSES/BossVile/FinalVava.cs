@@ -800,8 +800,8 @@ public class FinalVava : Vile {
 			),
 
 			(int)MeleeIds.GreenEyedLamp => new GenericMeleeProj(
-				new RyuenjinWeapon(), projPos, ProjIds.Ryuenjin, player,
-				3, 30, 20, isReflectShield: true,
+				new RyuenjinWeapon(), projPos, ProjIds.Ryuenjin2, player,
+				3, 0, 20, isReflectShield: true,
 				ShouldClang: false, isZSaberEffect: true,
 				addToLevel: addToLevel
 			),

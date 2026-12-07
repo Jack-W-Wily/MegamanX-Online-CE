@@ -115,6 +115,7 @@ public class OverdriveOstrich : Maverick {
 		return [
 			new OverdriveOShootState(),
 			new OverdriveOShoot2State(),
+			new OverdriveOShootState(),
 			new OverdriveOJumpKickState(),
 		];
 	}

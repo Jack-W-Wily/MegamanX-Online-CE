@@ -246,6 +246,24 @@ public class XAnother : MegamanX {
 
 		}
 
+
+		if (!isInDamageSprite()){
+			
+			
+				if (player.input.isPressed(Control.Special2, player) && player.superAmmo > 4 && OverDrive) {
+					if (player.input.isHeld(Control.Up, player)) {
+						changeState(new NovaStrikeStateUpEX(), true);
+					} else if (player.input.isHeld(Control.Down, player)) {
+						changeState(new NovaStrikeStateDownEX(), true);
+					} else {
+						changeState(new NovaStrikeStateEX(), true);
+					}
+					player.superAmmo -= 4;
+				}
+		}
+		
+
+
 		if (canSpecialCancel) {
 
 
@@ -336,6 +354,7 @@ public class XAnother : MegamanX {
 		ZSaber,
 		ZSaberAir,
 		NovaStrike,
+		NovaStrikeDown,
 
 		DoubleKick,
 		DoubleKick2,
@@ -383,7 +402,8 @@ public class XAnother : MegamanX {
 			"rmx_double_kick" when frameIndex < 5 => MeleeIds.DoubleKick,
 			"rmx_double_kick" when frameIndex > 5 => MeleeIds.DoubleKick2,
 			"rmx_beam_saber_air2" => MeleeIds.ZSaberAir,
-			"rmx_nova_strike" or "rmx_nova_strike_down" or "rmx_nova_strike_up" => MeleeIds.NovaStrike,
+			"rmx_nova_strike" or "rmx_nova_strike_up" => MeleeIds.NovaStrike,
+			"rmx_nova_strike_down" => MeleeIds.NovaStrike,
 			"rmx_nova_force" => MeleeIds.NovaStrikeForce,
 			// Light  Helmet.
 			"rmx_jump" or "rmx_jump_shoot" or "rmx_wall_kick" or "rmx_wall_kick_shoot"
@@ -504,13 +524,14 @@ public class XAnother : MegamanX {
 				2, Global.defFlinch, 30, addToLevel: addToLevel, isZSaberEffect: true, clashTier: ClashTier.Weak
 			),
 			(int)MeleeIds.NovaStrike => new GenericMeleeProj(
-				HyperNovaStrike.netWeapon, projPos, ProjIds.NovaStrike, player,
-				4, Global.defFlinch, 30, addToLevel: addToLevel, clashTier: ClashTier.Weak
+				HyperNovaStrike.netWeapon, projPos, ProjIds.ForceGrabState, player,
+				1, 0, 5, addToLevel: addToLevel, clashTier: ClashTier.Weak
 			),
 			
+			
 			(int)MeleeIds.NovaStrikeForce => new GenericMeleeProj(
-				HyperNovaStrike.netWeapon, projPos, ProjIds.BurensenEND, player,
-				12, Global.defFlinch, 30, addToLevel: addToLevel
+				HyperNovaStrike.netWeapon, projPos, ProjIds.DropSlide, player,
+				15,0, 30, addToLevel: addToLevel
 			),
 
 			(int)MeleeIds.GrabKickLV1 => new GenericMeleeProj(

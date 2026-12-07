@@ -964,6 +964,10 @@ public partial class Player {
 			respawnTime -= Global.spf;
 		}
 
+
+		if (character != null && character.isWCUTBoss) {
+			isBossPlayer = true;
+		}
 		if (Global.canControlKillscore && Global.isOnFrame(30)) {
 			RPC.updatePlayer.sendRpc(id, kills, deaths);
 		}
@@ -1118,13 +1122,15 @@ public partial class Player {
 		updateWeapons();
 	}
 
+	public bool isBossPlayer = false;
+
 	public bool eliminated() {
 		if (Global.level.gameMode is Elimination or TeamElimination or Arena) {
-			if (!isSpectator && (deaths >= Global.level.gameMode.playingTo && character is not BossSigmaX1
+			if (!isSpectator && (deaths >= Global.level.gameMode.playingTo 
 			
 			
 			
-			|| (Global.level.isNon1v1Elimination() && serverPlayer?.joinedLate == true))) {
+			|| (Global.level.isNon1v1Elimination() && serverPlayer?.joinedLate == true) || isBossPlayer && deaths > 0 )) {
 				return true;
 			}
 		}

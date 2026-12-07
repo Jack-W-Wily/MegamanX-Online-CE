@@ -151,7 +151,7 @@ public class StormEagle : Maverick {
 		return (MeleeIds)id switch {
 			MeleeIds.Dive => new GenericMeleeProj(
 				diveWeapon, pos, ProjIds.MechFrogGroundPound, player,
-				4, Global.defFlinch, addToLevel: addToLevel
+				4, 0, addToLevel: addToLevel
 			),
 			_ => null
 		};

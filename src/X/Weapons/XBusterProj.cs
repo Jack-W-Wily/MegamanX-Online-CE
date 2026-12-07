@@ -718,6 +718,7 @@ public class BusterPlasmaHitProj : Projectile {
 		damager.hitCooldown = 15;
 		hitSound = "htsnd_common_x4";
 		maxTime = 2f;
+		damager.flinch = Global.defFlinch;
 		projId = (int)ProjIds.BusterX3PlasmaHit;
 		destroyOnHit = false;
 		netcodeOverride = NetcodeModel.FavorDefender;

@@ -2,6 +2,8 @@ using System;
 
 namespace MMXOnline;
 
+
+
 public class BlueBulletProj : Projectile {
 	public BlueBulletProj(
 		Actor owner, Point pos,
@@ -14,7 +16,7 @@ public class BlueBulletProj : Projectile {
 		projId = (int)ProjIds.BlueBullet;
 		weapon = AxlBulletWC.netWeapon;
 		damager.damage = 1;
-		damager.flinch = Global.miniFlinch;
+		damager.flinch = Global.defFlinch;
 		reflectable = true;
 		destroyOnHitWall = true;
 
@@ -70,7 +72,7 @@ public class AxlMeleeBullet : Projectile {
 		this.xDir = xDir;
 		this.byteAngle = byteAngle;
 		damager.damage = 1;
-		damager.hitCooldown = 30;
+		damager.hitCooldown = 4;
 		damager.flinch = 0;
 		setIndestructableProperties();
 		reflectable = false;

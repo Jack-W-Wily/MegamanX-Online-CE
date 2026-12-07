@@ -148,7 +148,8 @@ public class BubbleCrab : Maverick {
 	public override MaverickState[] strikerStates() {
 		return [
 			new BCrabShootState(),
-			//new BCrabSummonState(),
+			new BCrabSummonState(),
+			new BCrabClawState(),
 			new BCrabClawState()
 		];
 	}

@@ -103,6 +103,7 @@ public class FlameStag : Maverick {
 			new FStagShoot(false),
 			new FStagGrabState(false),
 			new FStagDashChargeState(),
+			new FStagDashState(0.5f),
 		];
 	}
 

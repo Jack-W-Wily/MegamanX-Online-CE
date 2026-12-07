@@ -83,6 +83,7 @@ public class FlameMammoth : Maverick {
 			getShootState(true),
 			new FlameMJumpStateAI(),
 			new FlameMOilState(),
+			new FlameMThousandHandStart(),
 		];
 	}
 

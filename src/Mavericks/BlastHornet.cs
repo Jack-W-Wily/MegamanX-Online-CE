@@ -100,6 +100,7 @@ public class BlastHornet : Maverick {
 			new BHornetShootState(grounded),
 			new BHornetShoot2State(null, true),
 			new BHornetStingState(true),
+			getSpecialState()
 		];
 	}
 
@@ -397,9 +398,13 @@ public class BHornetShootState : HornetMState {
 	public void HornetProj(int type) {
 		Point? shootPos = maverick.getFirstPOI("s");
 		if (shootPos != null) {
+			if (!maverick.grounded){
 			new BHornetBeeProj(
 				shootPos.Value, maverick.xDir, type, axploseHorneck,
 				player, player.getNextActorNetId(), rpc: true);
+			} else {
+				new ParasiticBombProj(shootPos.Value, maverick.xDir, axploseHorneck, player, player.getNextActorNetId(), true);
+			}
 		}
 	}
 

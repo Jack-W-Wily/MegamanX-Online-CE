@@ -272,11 +272,10 @@ public class FlamethrowerSeaDragonRage : Projectile {
 	) {
 		weapon = SeaDragonRage.netWeapon;
 		damager.damage = 1;
-		damager.hitCooldown = 6;
-		isJuggleProjectile = true;
+		damager.hitCooldown = 4;
 		maxTime = 0.25f;
-		damager.flinch = Global.defFlinch;
-		destroyOnHit = true;
+		damager.flinch = Global.miniFlinch;
+		destroyOnHit = false;
 		destroyOnHitWall = true;
 		this.groundedVariant = groundedVariant;
 		angle = vel.angle;

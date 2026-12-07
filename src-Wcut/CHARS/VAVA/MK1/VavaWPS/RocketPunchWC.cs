@@ -83,7 +83,7 @@ public class RocketPunchWC : Weapon {
 
 }
 
-public class RocketPunchProjWC : Projectile {
+public class RocketPunchProjWC : Projectile, IDamagable {
 	public bool reversed;
 	public bool returned;
 	public float maxReverseTime;
@@ -103,12 +103,13 @@ public class RocketPunchProjWC : Projectile {
 	) {
 		projId = (int)ProjIds.RocketPunchWC;
 		destroyOnHit = false;
+		destroyOnDMG = true;
 		shouldShieldBlock = false;
 		if (player.character != null) setzIndex(player.character.zIndex - 100);
 		minTime = 0.15f;
 		maxReverseTime = 0.3f;
 		damager.flinch = Global.defFlinch;
-
+		hitSound = "kofhtsnd_clamp1";
 		if (weapon.type == (int)RocketPunchType.SpoiledBrat) {
 			damager.damage = 0.5f;
 			damager.hitCooldown = 0;
@@ -118,13 +119,15 @@ public class RocketPunchProjWC : Projectile {
 			type = 1;
 		} else if (weapon.type == (int)RocketPunchType.InfinityGig) {
 			projId = (int)ProjIds.InfinityGigWC;
-			maxReverseTime = 0.5f;
+			maxReverseTime = 3f;
+			hitSound = "kofhtsnd_clamp2";
 			type = 2;
 		} else if (weapon.type == (int)RocketPunchType.EgotisticalPill) {
 			projId = (int)ProjIds.EgotisticalPillProj;
 			damager.damage = 3f;
 			maxReverseTime = 3f;
-			maxTime = 5f;
+			hitSound = "kofhtsnd_clamp2";
+			maxTime = 7f;
 			type = 3;
 		} else {
 			maxReverseTime = 0.2f;
@@ -135,7 +138,9 @@ public class RocketPunchProjWC : Projectile {
 		}
 		canBeLocal = false;
 	}
+	
 
+	float hits;
 	public bool ownerExists => (owner.character?.destroyed == false);
 
 	public override void update() {
@@ -143,7 +148,6 @@ public class RocketPunchProjWC : Projectile {
 		if (type == 1) {
 			damager.damage = 0.5f;
 		}
-		if (time > 2) 	destroySelf("explosion", "explosion");
 			
 		if (ownedByLocalPlayer && !ownerExists) {
 			destroySelf("explosion", "explosion");
@@ -177,8 +181,9 @@ public class RocketPunchProjWC : Projectile {
 				if (pos.distanceTo(targetPos) < 5) {
 					
 				
-					
+					if (type != (int)RocketPunchType.InfinityGig){
 					reversed = true;
+					}
 					
 				}
 				forceNetUpdateNextFrame = true;
@@ -208,8 +213,20 @@ public class RocketPunchProjWC : Projectile {
 
 			move(pos.directionToNorm(returnPos).times(speed));
 			if (pos.distanceTo(returnPos) < 10) {
+
+				if (type != (int)RocketPunchType.InfinityGig){
+					
+					
 				returned = true;
+				playSound("super_adaptor_punch_recover", true);
 				destroySelf();
+				} else {
+					if (hits > 3) {
+						returned = true;
+				playSound("super_adaptor_punch_recover", true);
+				destroySelf();
+					}
+				}
 			}
 		}
 	}
@@ -231,16 +248,51 @@ public class RocketPunchProjWC : Projectile {
 
 	public override void onHitDamagable(IDamagable damagable) {
 		base.onHitDamagable(damagable);
+		hits++;
 		if (locallyControlled && type != (int)RocketPunchType.EgotisticalPill) {
 			reversed = true;
-			
+			if( type == (int)RocketPunchType.InfinityGig) {
+
+			Global.level.delayedActions.Add(new DelayedAction(() => {
+					reversed = false;
+				}, 0.3f));
+			}
 		}
 		
-		if (isRunByLocalPlayer() && type != (int)RocketPunchType.EgotisticalPill) {
+		if (isRunByLocalPlayer() && type != (int)RocketPunchType.EgotisticalPill ) {
 			reversed = true;
 			RPC.actorToggle.sendRpc(netId, RPCActorToggleType.ReverseRocketPunch);
+			if( type == (int)RocketPunchType.InfinityGig) {
+				
+			Global.level.delayedActions.Add(new DelayedAction(() => {
+					reversed = false;
+				}, 0.3f));
+			}
 		}
 	}
+
+
+	public void applyDamage(float damage, Player? owner, Actor? actor, int? weaponIndex, int? projId) {
+		if (damage > 0) {
+			destroySelf();
+		}
+	}
+	public bool canBeDamaged(int damagerAlliance, int? damagerPlayerId, int? projId) {
+		return damager.owner.alliance != damagerAlliance;
+	}
+	public bool isInvincible(Player attacker, int? projId) {
+		return false;
+	}
+	public bool canBeHealed(int healerAlliance) {
+		return false;
+	}
+	public void heal(Player healer, float healAmount, bool allowStacking = true, bool drawHealText = false) {
+	}
+	public bool isPlayableDamagable() {
+		return false;
+	}
+
+
 }
 
 public class GoGetterRightAttack : CharState {

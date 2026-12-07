@@ -241,6 +241,9 @@ public class BossWait : CharState {
 
 		public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);
+		if (!character.sprite.name.Contains("lose")) {
+			character.changeSpriteFromName("lose", true);
+		}
 		
 		}
 
@@ -556,7 +559,7 @@ public class PushedOver2 : CharState {
 	public PushedOver2(int dir) : base("hurt") {
 		hurtDir = dir;
 		hurtSpeed = dir * 300;
-		flinchTime = 0.5f;
+		flinchTime = 0.6f;
 	//	superArmor = true;
 	}
 
@@ -570,7 +573,7 @@ public class PushedOver2 : CharState {
 
 	public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);
-		character.vel.y = -300;
+		character.vel.y = -270;
 	}
 
 	public override void update() {
@@ -749,11 +752,18 @@ public class LaunchedStateWeak : CharState {
 		if (launched) {
 			launchTime += Global.spf;
 			if (launchTime > 0.3f) {
+				character.useGravity = true;
+			}
+
+
+			if (launchTime > 1f || character.grounded) {
 				character.changeToIdleOrFall();
-				return;
+
 			}
 
 		}
+
+		
 
 		if (!launched) {
 			launched = true;
@@ -938,13 +948,6 @@ public class MKnockedDown : MaverickState {
 		hurtDir = dir;
 		hurtSpeed = dir * 100;
 		flinchTime = 0.5f;
-	}
-
-	public override bool canEnter(Maverick character) {
-		if (character.isStatusImmune()) return false;
-		if (character.isFlinchImmune()) return false;
-		if (character.isInvulnerable()) return false;
-		return base.canEnter(character);
 	}
 
 	public override void onEnter(MaverickState oldState) {
@@ -1285,6 +1288,9 @@ public class OverDriveStart : CharState {
 			character.playSound("ching", sendRpc: true);
 		}
 		if (character.isAnimOver()) {
+			character.changeToIdleOrFall();
+		}
+		if (stateTime > 1.5f) {
 			character.changeToIdleOrFall();
 		}
 

@@ -483,6 +483,7 @@ public class ZInfernoBeam2 : Projectile {
 		shouldShieldBlock = false;
 		shouldVortexSuck = false;
 		destroyOnHit = false;
+		damager.flinch = Global.superFlinch + 10;
 		damager.damage = 6;
 		maxTime = 1f;
 		hitSound = "kofhtsnd_lightning1";
@@ -515,6 +516,7 @@ public class ZInfernoBeam : Projectile {
 		shouldVortexSuck = false;
 		destroyOnHit = false;
 		damager.damage = 6;
+		damager.flinch = Global.superFlinch + 10;
 		maxTime = 1f;
 		hitSound = "kofhtsnd_lightning1";
 		this.player = player;

@@ -72,7 +72,11 @@ public class WheelGator : Maverick {
 					if (input.isHeld(Control.Down, player)) {
 						changeState(new WheelgEnterGround());
 					} else {
-					changeState(new WheelGSpinState());
+						if (player.input.isHeld(Control.Up, player)) {
+							changeState(new WheelGSpinState());
+						} else {
+						changeState(new WheelGSpinState2());
+						}
 					}
 				}
 			} else if (state is MJump || state is MFall or WheelGSlashState) {
@@ -83,7 +87,7 @@ public class WheelGator : Maverick {
 				} else if (input.isPressed(Control.Special1, player)) {
 					changeState(new WheelGShootState());
 				} else if (input.isPressed(Control.Dash, player)) {
-					changeState(new WheelGSpinState());
+					changeState(new WheelGSpinState2());
 				}
 			}
 		}
@@ -148,8 +152,8 @@ public class WheelGator : Maverick {
 				6, Global.defFlinch, addToLevel: addToLevel
 			),
 			MeleeIds.Fall => new GenericMeleeProj(
-				GatorFallWeapon, pos, ProjIds.WheelGStomp, player,
-				4, Global.defFlinch, 60, addToLevel: addToLevel
+				GatorFallWeapon, pos, ProjIds.MechFrogStompShockwave, player,
+				1, 0, 60, addToLevel: addToLevel
 			),
 			MeleeIds.WheelGSlash => new GenericMeleeProj(
 				GatorFallWeapon, pos, ProjIds.HeavyPush, player,
@@ -174,7 +178,8 @@ public class WheelGator : Maverick {
 		return [
 			new WheelGBiteState(),
 			new WheelGShootState(),
-			new WheelGSpinState(),
+			new WheelGUpBiteState(),
+			new WheelGSpinState2(),
 		];
 	}
 
@@ -574,6 +579,8 @@ public class WheelGSpitState : WheelGMState {
 	}
 }
 
+
+
 public class WheelGSpinState : MaverickState {
 	int state = 0;
 	float soundTime;
@@ -623,6 +630,56 @@ public class WheelGSpinState : MaverickState {
 	}
 }
 
+
+
+
+public class WheelGSpinState2 : MaverickState {
+	int state = 0;
+	float soundTime;
+	public WheelGSpinState2() : base("drill_start", "jump_start") {
+		superArmor = true;
+	}
+
+	public override void update() {
+		base.update();
+		Helpers.decrementTime(ref soundTime);
+
+		if (state == 0) {
+			state = 1;
+		} else if (state == 1) {
+			
+			
+				maverick.changeSpriteFromName("drill_loop", true);
+				maverick.useGravity = false;
+				maverick.stopMoving();
+				state = 2;
+				stateTime = 0;
+			
+		} else if (state == 2) {
+			maverick.move(new Point(maverick.xDir * 250, 0));
+			if (soundTime == 0) {
+				soundTime = 0.247f;
+				maverick.playSound("wheelgSpin", sendRpc: true);
+			}
+
+			if (stateTime > 0.75f) {
+				maverick.changeToIdleOrFall();
+			}
+		}
+	}
+
+	public override void onEnter(MaverickState oldState) {
+		base.onEnter(oldState);
+		maverick.stopMoving();
+	}
+
+	public override void onExit(MaverickState newState) {
+		base.onExit(newState);
+		maverick.useGravity = true;
+	}
+}
+
+
 public class WheelGUpBiteState : WheelGMState {
 	public Character? victim;
 	int state;
@@ -630,6 +687,7 @@ public class WheelGUpBiteState : WheelGMState {
 	bool shootReleased;
 	public WheelGUpBiteState() : base("grab_start", "jump_start") {
 		superArmor = true;
+		airMove = true;
 	}
 
 	public override void update() {
@@ -669,6 +727,7 @@ public class WheelGUpBiteState : WheelGMState {
 			if (maverick.ownedByLocalPlayer) {
 				wheelAlligates.upBiteWeapon.applyDamage(victim, false, wheelAlligates, (int)ProjIds.WheelGUpBite, sendRpc: true);
 				maverick.playSound("wheelgBite", sendRpc: true);
+				maverick.changeSpriteFromName("grab_start2", true);
 			}
 			return true;
 		}
@@ -693,14 +752,17 @@ public class WheelGGrabbed : GenericGrabbedState {
 
 	public override void update() {
 		string grabberSpriteName = grabber.sprite?.name ?? "";
-		if (grabberSpriteName.EndsWith("_grab_start") == true) {
+		if (grabberSpriteName.Contains("grab") == true
+		
+		
+		) {
 			if (lastGrabberSpriteName != grabberSpriteName) {
 				if (!trySnapToGrabPoint(true)) {
 					character.changeToIdleOrFall();
 					return;
 				}
 			} else {
-				character.incPos(grabber.deltaPos);
+				trySnapToGrabPoint(true);
 			}
 		} else {
 			timeNotGrabbed += Global.spf;

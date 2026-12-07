@@ -107,7 +107,8 @@ public class SparkMandrill : Maverick {
 		return [
 			getShootState(),
 			new SparkMPunchState(),
-			new SparkMDashPunchState()
+			new SparkMDashPunchState(),
+			new SparkMPunchState(),
 		];
 	}
 

@@ -180,6 +180,7 @@ public class SpinWheelProjChargedStart : Projectile {
 		weapon = SpinWheel.netWeapon;
 		damager.damage = 4;
 		damager.hitCooldown = 30;
+		destroyOnDMG = true;
 		damager.flinch = Global.defFlinch;
 		vel = new Point(0 * xDir, 0);
 		projId = (int)ProjIds.SpinWheelChargedStart;
@@ -220,6 +221,7 @@ public class SpinWheelProjCharged : Projectile {
 	) {
 		weapon = SpinWheel.netWeapon;
 		damager.damage = 1;
+		destroyOnDMG = true;
 		damager.flinch = Global.defFlinch;
 		projId = (int)ProjIds.SpinWheelCharged;
 		maxTime = 0.75f;

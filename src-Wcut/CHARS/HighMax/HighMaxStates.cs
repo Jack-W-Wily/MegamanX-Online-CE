@@ -627,7 +627,7 @@ public class HighMaxIdlePunch1 : CharState {
 
 	public HighMaxIdlePunch1(string transitionSprite = "")
 		: base("idle_punch_charge", "", "", transitionSprite) {
-
+		armoredHits = 3;
 	}
 
 	public override void update() {
@@ -642,11 +642,7 @@ public class HighMaxIdlePunch1 : CharState {
 			}
 			character.useGravity = true;
 		}
-		if (character.sprite.name.Contains("charge")) {
-			superArmor = true;
-		} else {
-			superArmor = false;
-		}
+		
 		if (!player.input.isHeld(Control.Shoot, player) && !once) {
 			once = true;
 			if (stateTime > 0.5f) {
@@ -696,7 +692,7 @@ public class HighMaxGroundPound : CharState {
 	public HighMaxGroundPound (string transitionSprite = "")
 		: base("ground_pound", "", "", transitionSprite) {
 		airMove = true;
-		superArmor = true;
+		armoredHits = 3;
 		enterSound = "dbzpunchwave_1";
 		canSpecialCancel = true;
 	}
@@ -965,7 +961,7 @@ public class HighMaxSuperPunchState : CharState {
 	float dashTime;
 	bool once;
 	public HighMaxSuperPunchState(float chargeTime) : base("dash_punch", "", "", "") {
-		superArmor = true;
+		armoredHits = 3;
 		immuneToWind = true;
 		invincible = true;
 		dashTime = chargeTime;
@@ -1039,7 +1035,7 @@ public class HighMaxHyperChargePunch : CharState {
 		airMove = false;
 		attackCtrl = false;
 		normalCtrl = true;
-		superArmor = true;
+		armoredHits = 4;
 	}
 
 	public override void update() {

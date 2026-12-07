@@ -633,6 +633,26 @@ public class ZeroMID : Zero {
 
 
 
+		if (player.superAmmo == player.superMaxAmmo &&
+		downPressedTimes >= 2 && player.input.isR2Held(player)) {
+			if (isAwakened) {
+				changeState(new GenmureiState(), true);
+			} else if (isBlack) {
+				playSound("dynamoting", forcePlay: false, sendRpc: true);
+			changeState(new ZeroFinalStart());
+			playSound("dynamoUltraCross1", forcePlay: false, sendRpc: true);
+			}
+			else if (isViral){
+				changeState(new DarkHoldShootState(new DarkHoldWeapon()), true);
+			} else {
+				changeState(new ItourioudanGenmuzeroStart(), true);
+			}
+			downPressedTimes = 0;
+			gigaAttack.ammo -= 32;
+			return true;
+		}
+
+
 		return base.spcCancel();
 	}
 
@@ -737,7 +757,10 @@ public class ZeroMID : Zero {
 			changeState(new ZeroDownthrust(weaponType), true);
 			return true;
 		}
-		// Air attack.
+		
+		
+		
+		
 		if (specialPressed) {
 			if (airSpecial.type == 0 && charState is not ZeroRollingSlashtate) {
 				if (Options.main.swapAirAttacks == false) {
@@ -909,11 +932,14 @@ public class ZeroMID : Zero {
 		Grab,
 		GrabEX,
 		GrabEnd,
+
+		Tenkuha,
 		AwakenedAura
 	}
 
 	public override int getHitboxMeleeId(Collider hitbox) {
 		return (int)(sprite.name switch {
+			"zarzo_tenkuha"=> MeleeIds.Tenkuha,
 			"zarzo_ovos_fritos"=> MeleeIds.Grab,
 			"zarzo_grab_start" => MeleeIds.Grab,
 			"zarzo_grab_ex" => MeleeIds.GrabEX,
@@ -958,7 +984,7 @@ public class ZeroMID : Zero {
 			(int)MeleeIds.Grab => new GenericMeleeProj(
 				meleeWeapon, projPos, ProjIds.ForceGrabState, player, 0, 0, 40, isReflectShield: true,
 				isZSaberEffect2: false, ShouldClang: false,
-				addToLevel: addToLevel
+				addToLevel: addToLevel, hitSound : "kofhtsnd_grab1"
 			),
 			(int)MeleeIds.GrabEX => new GenericMeleeProj(
 				meleeWeapon, projPos, ProjIds.ForceGrabState, player, 1, 0, 5, isReflectShield: true,
@@ -966,7 +992,7 @@ public class ZeroMID : Zero {
 				addToLevel: addToLevel, hitSound : "htsnd_common_x4"
 			),
 			(int)MeleeIds.GrabEnd => new GenericMeleeProj(
-				meleeWeapon, projPos, ProjIds.HeavyPush, player, 5, 30, 15, isReflectShield: true,
+				meleeWeapon, projPos, ProjIds.HeavyPush, player, 5, 0, 15, isReflectShield: true,
 				isZSaberEffect2: false, ShouldClang: false,
 				addToLevel: addToLevel, hitSound : "htsnd_common_x4"
 			),
@@ -994,9 +1020,14 @@ public class ZeroMID : Zero {
 			),
 			// Dash
 			(int)MeleeIds.DashSlash => new GenericMeleeProj(
-				meleeWeapon, projPos, ProjIds.ZSaberDash, player, 2, Global.defFlinch, 15, isReflectShield: true,
+				meleeWeapon, projPos, ProjIds.BlockableWeakLaunch, player, 2, 0, 15, isReflectShield: true,
 				hitspark: "zsaber_slash_fade", clashTier: ClashTier.Weak,
 				addToLevel: addToLevel, hitSound : "htsnd_slash1"
+			),
+			(int)MeleeIds.Tenkuha => new GenericMeleeProj(
+				ShippuugaWeapon.staticWeapon, projPos, ProjIds.DropSlide, player, 2,0, 15,
+				isZSaberEffect: true,
+				addToLevel: addToLevel, hitSound : "htsnd_slash3", isJuggleProjectile : true
 			),
 			(int)MeleeIds.Shippuuga => new GenericMeleeProj(
 				ShippuugaWeapon.staticWeapon, projPos, ProjIds.Shippuuga, player, 2,0, 15,
@@ -1005,13 +1036,13 @@ public class ZeroMID : Zero {
 			),
 			// Air
 			(int)MeleeIds.AirSlash => new GenericMeleeProj(
-				meleeWeapon, projPos, ProjIds.ZSaberAir, player, 1, Global.halfFlinch, 5, isReflectShield: true,
+				meleeWeapon, projPos, ProjIds.ZSaberAir, player, 1, Global.halfFlinch + 2, 5, isReflectShield: true,
 				hitspark: "zsaber_slash_fade", clashTier: ClashTier.Weak,
 				addToLevel: addToLevel, hitSound : "htsnd_slash1", isJuggleProjectile : true
 			),
 			(int)MeleeIds.RollingSlash =>  new GenericMeleeProj(
-				KuuenzanWeapon.staticWeapon, projPos, ProjIds.ZSaberRollingSlash, player,
-				1, 10, 5, isDeflectShield: true,
+				KuuenzanWeapon.staticWeapon, projPos, ProjIds.ZSaberRollingSlash , player,
+				0.5f, 12, 5, isDeflectShield: true,
 				hitspark: "zsaber_slash_fade", clashTier: ClashTier.Weak,
 				addToLevel: addToLevel, isJuggleProjectile : true, hitSound : "htsnd_slash1", isLiftProjectile : true
 			),
@@ -1021,12 +1052,12 @@ public class ZeroMID : Zero {
 			),
 			// Ground Specials
 			(int)MeleeIds.Raijingeki => new GenericMeleeProj(
-				RaijingekiWeapon.staticWeapon, projPos, ProjIds.Raijingeki, player, 1, Global.defFlinch, 4,
-				addToLevel: addToLevel
+				RaijingekiWeapon.staticWeapon, projPos, ProjIds.Raijingeki, player, 1, Global.superFlinch, 4,
+				addToLevel: addToLevel, hitSound : "htsnd_lighting"
 			),
 			(int)MeleeIds.RaijingekiWeak => new GenericMeleeProj(
 				Raijingeki2Weapon.staticWeapon, projPos, ProjIds.ElectricShock, player, 1, 0, 4,
-				addToLevel: addToLevel
+				addToLevel: addToLevel, hitSound : "htsnd_lighting"
 			),
 			(int)MeleeIds.Dairettsui => new GenericMeleeProj(
 				TBreakerWeapon.staticWeapon, projPos, ProjIds.TBreaker, player, 3, Global.defFlinch, 10,
@@ -1038,29 +1069,29 @@ public class ZeroMID : Zero {
 			),
 			// Up Specials
 			(int)MeleeIds.Ryuenjin => new GenericMeleeProj(
-				RyuenjinWeapon.staticWeapon, projPos, ProjIds.Ryuenjin, player, 2, Global.defFlinch, 15,
-				addToLevel: addToLevel
+				RyuenjinWeapon.staticWeapon, projPos, ProjIds.Ryuenjin2, player, 4, 0, 15,
+				addToLevel: addToLevel, isLiftProjectile : true, hitSound : "kofhtsnd_punch4"
 			),
 			(int)MeleeIds.Denjin => new GenericMeleeProj(
-				DenjinWeapon.staticWeapon, projPos, ProjIds.Denjin, player, 1, 30, 6,
-				addToLevel: addToLevel, isJuggleProjectile : true, isLiftProjectile : true
+				DenjinWeapon.staticWeapon, projPos, ProjIds.ForceGrabState, player, 1, Global.superFlinch, 6,
+				addToLevel: addToLevel, isJuggleProjectile : true, isLiftProjectile : true, hitSound : "htsnd_lighting"
 			),
 			(int)MeleeIds.RisingFang => new GenericMeleeProj(
-				RisingFangWeapon.staticWeapon, projPos, ProjIds.RisingFang, player, 2, Global.defFlinch, 30,
+				RisingFangWeapon.staticWeapon, projPos, ProjIds.RisingFang, player, 2, Global.defFlinch + 6, 30,
 				isZSaberEffect: true,
-				addToLevel: addToLevel, isJuggleProjectile : true, isLiftProjectile : true
+				addToLevel: addToLevel, isJuggleProjectile : true, isLiftProjectile : true, hitSound : "htsnd_slash3"
 			),
 			// Down specials
 			(int)MeleeIds.Hyouretsuzan => new GenericMeleeProj(
-				HyouretsuzanWeapon.staticWeapon, projPos, ProjIds.Hyouretsuzan2, player, 4, 12, 30,
+				HyouretsuzanWeapon.staticWeapon, projPos, ProjIds.Hyouretsuzan2, player, 4, 32, 30,
 				addToLevel: addToLevel
 			),
 			(int)MeleeIds.Danchien => new GenericMeleeProj(
-				DanchienWeapon.staticWeapon, projPos, ProjIds.QuakeBlazer, player, 2, 0, 30,
+				DanchienWeapon.staticWeapon, projPos, ProjIds.QuakeBlazer, player, 2, Global.defFlinch, 30,
 				addToLevel: addToLevel
 			),
 			(int)MeleeIds.DrillCrush => new GenericMeleeProj(
-				RakukojinWeapon.staticWeapon, projPos, ProjIds.Rakukojin, player, 1, 12, 4,
+				RakukojinWeapon.staticWeapon, projPos, ProjIds.Rakukojin, player, 1, Global.defFlinch, 4,
 				addToLevel: addToLevel
 			),
 			// Others

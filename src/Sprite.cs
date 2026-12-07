@@ -681,7 +681,7 @@ public class Sprite {
 				if (name.Contains("zain_") && chara != null) {
 					for (int i = lastFiveTrailDraws.Count - 1; i >= 0; i--) {
 						var trail = lastFiveTrailDraws[i];
-						if (chara.isDashing) {
+						if (chara.isDashing || chara.OverDrive) {
 							trail.action.Invoke(trail.time);
 						}
 						trail.time -= Global.spf;
@@ -709,7 +709,7 @@ public class Sprite {
 				if (name.Contains("rmx") && chara != null) {
 					for (int i = lastFiveTrailDraws.Count - 1; i >= 0; i--) {
 						var trail = lastFiveTrailDraws[i];
-						if (chara.isDashing) {
+						if (chara.isDashing || chara.OverDrive) {
 							trail.action.Invoke(trail.time);
 						}
 						trail.time -= Global.spf;
@@ -737,7 +737,7 @@ public class Sprite {
 				if ((name.Contains("vava") || name.Contains("iris")) && chara != null) {
 					for (int i = lastFiveTrailDraws.Count - 1; i >= 0; i--) {
 						var trail = lastFiveTrailDraws[i];
-						if (chara.isDashing) {
+						if (chara.isDashing || chara.OverDrive) {
 							trail.action.Invoke(trail.time);
 						}
 						trail.time -= Global.spf;
@@ -765,7 +765,7 @@ public class Sprite {
 				if (renderEffects.Contains(RenderEffectType.SpeedDevilTrail) && chara != null && Global.shaderWrappers.ContainsKey("speedDevilTrail")) {
 					for (int i = chara.lastFiveTrailDraws.Count - 1; i >= 0; i--) {
 						Trail trail = chara.lastFiveTrailDraws[i];
-						if (chara.isDashing) {
+						if (chara.isDashing || chara.OverDrive) {
 							trail.action.Invoke(trail.time);
 						}
 						trail.time -= Global.spf;

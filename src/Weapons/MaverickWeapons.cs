@@ -11,9 +11,9 @@ public class MaverickWeapon : Weapon {
 	public float cooldown;
 	public bool summonedOnce;
 	public float lastHealth;
-	public const float summonerCooldown = 2;
-	public const float tagTeamCooldown = 4;
-	public const float strikerCooldown = 4;
+	public const float summonerCooldown = 0;
+	public const float tagTeamCooldown = 0;
+	public const float strikerCooldown = 2;
 	public SavedMaverickData? smd;
 	protected Maverick? _maverick;
 	public Maverick? maverick {

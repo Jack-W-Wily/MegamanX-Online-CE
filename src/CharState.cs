@@ -38,6 +38,11 @@ public class CharState {
 	public bool invincible;
 	public bool stunImmune;
 	public bool superArmor;
+
+	public float armoredHits;
+
+
+
 	public bool pushImmune;
 	public bool slowImmune;
 	public bool statusEffectImmune;

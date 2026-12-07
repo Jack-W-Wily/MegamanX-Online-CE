@@ -102,10 +102,7 @@ public class BossMammoth : Character {
 		base.update();
 		
 
-		if (charState is not WarpIn && !AIStart) {
-			changeState(new BossWait());
-		}
-
+	
 		
 		if (!isWarpIn() && charState is not WarpIdle and not WarpIn and not BossWait and not BossWaitOver  ){
 		if (bonusHealth > 0) {
@@ -511,11 +508,7 @@ public class BossMammoth : Character {
 		}
 
 
-		if (target != null && !AIStart) {
-			changeState(new BossWaitOver());
-			AIStart = true;
-		}
-
+	
 
 		if (!charState.isGrabbedState && !player.isDead && !isInvulnerableAttack()
 				&& aiAttackCooldown <= 0 && charState.attackCtrl) {

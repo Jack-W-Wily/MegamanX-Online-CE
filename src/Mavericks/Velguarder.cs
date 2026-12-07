@@ -49,7 +49,12 @@ public class Velguarder : Maverick {
 				} else if (specialPressed()) {
 					changeState(getShootState2());
 				} else if (input.isPressed(Control.Dash, player)) {
-					changeState(new VelGPounceStartState());
+					if (player.input.isHeld(Control.Down, player)) {
+						changeState(new ArmoredARollEnterStateV());
+					} else {
+						changeState(new VelGPounceStartState());
+					}
+					
 				}
 			} else if (state is MJump || state is MFall) {
 				if (input.isPressed(Control.Dash, player)) {
@@ -80,6 +85,7 @@ public class Velguarder : Maverick {
 			new VelGShootFireState(),
 			new VelGShootIceState(),
 			new VelGPounceStartState(),
+			new ArmoredARollEnterStateV(),
 		];
 	}
 

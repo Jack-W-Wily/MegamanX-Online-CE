@@ -297,14 +297,10 @@ public class MegamanX : Character {
 
 			if (OverDrive) {
 			hasUltimateArmor = true;
-			if (!weapons.Any(w => w is HyperNovaStrike)) {
-				weapons.Add(new HyperNovaStrike());
-			}
+			
 			} else {
 			hasUltimateArmor = false;	
-			if (weapons.Any(w => w is HyperNovaStrike)) {
-			player.weapons.RemoveAll(w => w is HyperNovaStrike);
-			}
+			
 		}
 	}
 	// General update.
@@ -1229,11 +1225,7 @@ public class MegamanX : Character {
 		if (!shouldRender(x, y)) {
 			return;
 		}
-		if (sprite.name == "rmx_frozen") {
-			Global.sprites["frozen_block"].draw(
-				0, pos.x + x - (xDir * 2), pos.y + y + 1, xDir, 1, null, 1, 1, 1, zIndex + 1
-			);
-		}
+		
 		if (barrierActiveTime > 0) {
 			float bAlpha = barrierAnimTime % 4 <= 1 ? 0.5f : 0.25f;
 			if (!barrierAnim.isAnimOver()) {

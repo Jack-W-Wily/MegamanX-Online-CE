@@ -110,6 +110,7 @@ public class CrystalSnail : Maverick {
 			new CSnailShootState(),
 			new CSnailShellState(true),
 			new CSnailShellState(false),
+			new CSnailShootState(),
 		];
 	}
 

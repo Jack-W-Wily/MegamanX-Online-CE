@@ -515,7 +515,11 @@ public class BaseSigma : Character {
 						player.loadout.sigmaLoadout.commandMode = (int)MaverickModeId.TagTeam;
 						
 						addDamageText("Tag Team!", (int)FontType.Red);	
-						} else  if (player.input.isHeld(Control.Down, player)) {
+						} 
+						
+						
+						/*
+						else  if (player.input.isHeld(Control.Down, player)) {
 							mw.trueControlMode = MaverickModeId.Summoner;
 							mw.controlMode = MaverickModeId.Summoner;
 							player.loadout.sigmaLoadout.commandMode = (int)MaverickModeId.Summoner;
@@ -525,7 +529,10 @@ public class BaseSigma : Character {
 							isTrueStriker = false;
 							isPuppeteer = false;
 							addDamageText("Summoner!", (int)FontType.Green);	
-						} else if (player.input.isHeld(Control.Left, player) || player.input.isHeld(Control.Right, player)) {
+						} */
+						
+						
+						else if (player.input.isHeld(Control.Left, player) || player.input.isHeld(Control.Right, player)) {
 							mw.trueControlMode = MaverickModeId.Striker;	
 							mw.controlMode = MaverickModeId.Striker;
 							player.loadout.sigmaLoadout.commandMode = (int)MaverickModeId.Striker;
@@ -709,14 +716,14 @@ public class BaseSigma : Character {
 		if (isATrans) {
 			return mw.trueControlMode switch {
 				MaverickModeId.Striker => 0,
-				_ => 5
+				_ => 0
 			};
 		}
 		// Regular prices for humans.
 		return mw.trueControlMode switch {
-			MaverickModeId.TagTeam => 5,
+			MaverickModeId.TagTeam => 0,
 			MaverickModeId.Striker => 0,
-			_ => 3
+			_ => 0
 		};
 	}
 

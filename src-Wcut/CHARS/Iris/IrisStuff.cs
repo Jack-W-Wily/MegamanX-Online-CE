@@ -465,7 +465,6 @@ public class IrisSpawnBeam : CharState
 	public override void update()
 	{
 		base.update();
-		superArmor = true;
 		if (character.frameIndex == 3 && !fired){
 		fired = true;
 		

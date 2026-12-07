@@ -544,7 +544,7 @@ public class AirFireNadeLaunch : CharState {
 					poi.Value, character.xDir, vile, character.player,
 					character.player.getNextActorNetId(), rpc: true
 				);
-			proj.vel = new Point(character.xDir * 100, 0);
+			proj.vel = new Point(character.xDir * 100, -100);
 			character.playSound("FireNappalmMK2", forcePlay: false, sendRpc: true);
 
 		}

@@ -309,6 +309,52 @@ public class Maverick : Actor, IDamagable {
 	}
 
 	
+	public void acidFadeEffect() {
+
+		new Anim(pos.addxy(0, -3), "dust", 1, player.getNextActorNetId(), true, true, ownedByLocalPlayer) { vel = new Point(0, -50) };
+		new Anim(pos.addxy(-3, 0), "acidburst_fade", 1, player.getNextActorNetId(), true, true, ownedByLocalPlayer);
+		new Anim(pos.addxy(0, -6), "acidburst_fade", 1, player.getNextActorNetId(), true, true, ownedByLocalPlayer);
+		new Anim(pos.addxy(3, -3), "acidburst_fade", 1, player.getNextActorNetId(), true, true, ownedByLocalPlayer);
+	}
+
+
+	public void acidSplashEffect(CollideData other, ProjIds projId) {
+		if (!ownedByLocalPlayer) {
+			return;
+		}
+		Point hitPoint = other.hitData.hitPoint ?? pos;
+		int yDir = 1;
+		int downY = 1;
+		Point norm = other.hitData.normal ?? new Point(0, -1);
+		bool isSide = norm.isSideways();
+		if (!isSide && norm.y > 0) {
+			yDir = -1;
+			downY = 0;
+		}
+
+		acidSplashParticles(hitPoint, isSide, yDir, downY, projId);
+
+		var splash = new Anim(hitPoint, isSide ? "acidburst_splash_side" : "acidburst_splash", xDir, player.getNextActorNetId(), true, true, ownedByLocalPlayer);
+		splash.yDir = yDir;
+		var smoke = new Anim(hitPoint.addxy(-5, 0), "dust", 1, player.getNextActorNetId(), true, true, ownedByLocalPlayer) { vel = new Point(0, -25) };
+		smoke = new Anim(hitPoint.addxy(0, -5), "dust", 1, player.getNextActorNetId(), true, true, ownedByLocalPlayer) { vel = new Point(0, -25) };
+		smoke = new Anim(hitPoint.addxy(-2.5f, 5), "dust", 1, player.getNextActorNetId(), true, true, ownedByLocalPlayer) { vel = new Point(0, -25) };
+	}
+
+	public void acidSplashParticles(Point hitPoint, bool isSide, int yDir, int downY, ProjIds projId) {
+		if (!isSide) {
+			new AcidBurstProjSmall(hitPoint.addxy(0, -5 * yDir), 1, new Point(xDir * 50, -150 * downY), false, projId, this, player, player.getNextActorNetId(), rpc: true);
+			new AcidBurstProjSmall(hitPoint.addxy(0, -5 * yDir), 1, new Point(xDir * 25, -150 * downY), false, projId, this, player, player.getNextActorNetId(), rpc: true);
+			new AcidBurstProjSmall(hitPoint.addxy(0, -5 * yDir), 1, new Point(xDir * -25, -150 * downY), false, projId, this, player, player.getNextActorNetId(), rpc: true);
+			new AcidBurstProjSmall(hitPoint.addxy(0, -5 * yDir), 1, new Point(xDir * -50, -150 * downY), false, projId, this, player, player.getNextActorNetId(), rpc: true);
+		} else {
+			new AcidBurstProjSmall(hitPoint.addxy(-5 * xDir, 0), 1, new Point(-xDir * 10, -150), false, projId, this, player, player.getNextActorNetId(), rpc: true);
+			new AcidBurstProjSmall(hitPoint.addxy(-5 * xDir, 0), 1, new Point(-xDir * 20, -75), false, projId, this, player, player.getNextActorNetId(), rpc: true);
+			new AcidBurstProjSmall(hitPoint.addxy(-5 * xDir, 0), 1, new Point(-xDir * 30, -35), false, projId, this, player, player.getNextActorNetId(), rpc: true);
+			new AcidBurstProjSmall(hitPoint.addxy(-5 * xDir, 0), 1, new Point(-xDir * 40, 0), false, projId, this, player, player.getNextActorNetId(), rpc: true);
+		}
+	}
+	
 	public void debuffGfx() {
 		if (burnTime > 0) {
 			burnEffectTime += Global.speedMul;
@@ -454,6 +500,10 @@ public class Maverick : Actor, IDamagable {
 	public override void update() {
 		base.update();
 
+
+		if (ownerChar != null && !ownerChar.alive) {
+			destroySelf();
+		}
 		if (!ownedByLocalPlayer) {
 			return;
 		}
@@ -1015,6 +1065,11 @@ public class Maverick : Actor, IDamagable {
 
 	public Collider getDashCollider(float widthPercent = 1f, float heightPercent = 0.75f) {
 		var rect = new Rect(0, 0, width * widthPercent, height * heightPercent);
+		return new Collider(rect.getPoints(), false, this, false, false, HitboxFlag.Hurtbox, new Point(0, 0));
+	}
+
+	public Collider getSecretCollider(float widthPercent = 1f, float heightPercent = 0.75f) {
+		var rect = new Rect(0, 0, 1, 3);
 		return new Collider(rect.getPoints(), false, this, false, false, HitboxFlag.Hurtbox, new Point(0, 0));
 	}
 

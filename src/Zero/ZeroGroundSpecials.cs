@@ -17,6 +17,15 @@ public class Raijingeki : ZeroState {
 		this.isAlt = isAlt;
 	}
 
+
+	public override void onEnter(CharState oldState) {
+		if (!isAlt) {
+			armoredHits = 3;
+		}
+		base.onEnter(oldState);
+
+	}
+
 	public override void update() {
 		base.update();
 

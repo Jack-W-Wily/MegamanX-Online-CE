@@ -587,6 +587,7 @@ public class XUPGrabState : CharState {
 		base.onExit(newState);
 		character.useGravity = true;
 		//character.grabCooldown = 1;
+		if (player.isX){
 		if (victim != null && victim is Character victmC){
 		//victim.grabInvulnTime = 2;
 
@@ -599,6 +600,7 @@ public class XUPGrabState : CharState {
 
 			var damager = new Damager(player, 2, 40, 0);
 			damager.applyDamage(victmM, false, new RCXGrab(), character, (int)ProjIds.UPGrab);
+		}
 		}
 		 
 	}
@@ -780,7 +782,7 @@ public class DraggedDown : CharState {
 				firstHit = true;
 				character.playSound("ggsweep_5");
 				character.shakeCamera(sendRpc: true);
-				character.applyDamage(2, player, character, (int)WeaponIds.SpeedBurner, (int)ProjIds.SpeedBurnerRecoil);
+				//character.applyDamage(2, player, character, (int)WeaponIds.SpeedBurner, (int)ProjIds.SpeedBurnerRecoil);
 			}
 		new Anim(
 			character.pos.addxy(0, 5),
@@ -804,7 +806,7 @@ public class DraggedDown : CharState {
 		CollideData? collideData = Global.level.checkTerrainCollisionOnce(character, -character.xDir, 0);
 		if (!hitonce &&collideData != null && collideData.isSideWallHit() && character.ownedByLocalPlayer) {
 			hitonce = true;
-			character.applyDamage(2, player, character, (int)WeaponIds.SpeedBurner, (int)ProjIds.SpeedBurnerRecoil);
+			//character.applyDamage(2, player, character, (int)WeaponIds.SpeedBurner, (int)ProjIds.SpeedBurnerRecoil);
 					character.changeState(
 							new KnockedDown(
 								-character.xDir

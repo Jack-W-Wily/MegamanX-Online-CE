@@ -447,6 +447,7 @@ public enum ProjIds {
 	ZSaberProjSwing,
 	SwordBlock,
 	Ryuenjin,
+	Ryuenjin2,
 	Denjin,
 	RisingFang,
 	Raijingeki,

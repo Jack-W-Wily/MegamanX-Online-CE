@@ -360,6 +360,18 @@ public class ItourioudanGenmuzeroStart : ZeroState {
 		player.ownedByLocalPlayer, overrideTime: 0.3f, sendRpc: true);
 
 
+			Global.level.delayedActions.Add(new DelayedAction(() => {
+					new HitStop(character.pos, player, player.getNextActorNetId(), 
+		player.ownedByLocalPlayer, overrideTime: 0.3f, sendRpc: true);
+				}, 0.3f));
+		Global.level.delayedActions.Add(new DelayedAction(() => {
+					new HitStop(character.pos, player, player.getNextActorNetId(), 
+		player.ownedByLocalPlayer, overrideTime: 0.3f, sendRpc: true);
+				}, 0.5f));
+
+		
+
+
 		base.onEnter(oldState);
 	}
 

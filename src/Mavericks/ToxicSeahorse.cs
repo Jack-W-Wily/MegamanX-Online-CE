@@ -26,7 +26,8 @@ public class ToxicSeahorse : Maverick {
 		weakWeaponId = WeaponIds.FrostShield;
 		weakMaverickWeaponId = WeaponIds.BlizzardBuffalo;
 
-		spriteToCollider["teleport"] = getDashCollider(1, 0.25f);
+		spriteToCollider["teleport"] = getSecretCollider(1, 0.25f);
+		spriteToCollider["teleport_jump"] = getSecretCollider(1, 0.25f);
 
 		netActorCreateId = NetActorCreateId.ToxicSeahorse;
 		netOwner = player;
@@ -50,7 +51,7 @@ public class ToxicSeahorse : Maverick {
 		if (state is not TSeahorseTeleportState) {
 			rechargeAmmo(4);
 		} else {
-			drainAmmo(3);
+			drainAmmo(1);
 		}
 
 		if (aiBehavior == MaverickAIBehavior.Control) {
@@ -61,7 +62,7 @@ public class ToxicSeahorse : Maverick {
 					changeState(new TSeahorseShoot2State());
 				} else if (input.isPressed(Control.Dash, player) && teleportCooldown == 0) {
 					if (ammo >= 8) {
-						deductAmmo(8);
+						deductAmmo(2);
 						changeState(new TSeahorseTeleportState());
 					}
 				}
@@ -77,6 +78,7 @@ public class ToxicSeahorse : Maverick {
 		return [
 			getShootState(false),
 			new TSeahorseShoot2State(),
+			new TSeahorseTeleportState(true),
 			new TSeahorseTeleportState(true)
 		];
 	}
@@ -361,11 +363,14 @@ public class TSeahorseTeleportState : MaverickState {
 	public TSeahorseTeleportState(bool useAi = false) : base("teleport") {
 		enterSound = "tseahorseTeleportOut";
 		this.useAi = useAi;
+		airSprite = "teleport_jump";
 	}
 
+
+	float spriteCD;
 	public override void update() {
 		base.update();
-
+		Helpers.decrementTime(ref spriteCD);
 		if (state == 0) {
 			if (maverick.frameIndex == maverick.sprite.totalFrameNum - 1) {
 				state = 1;
@@ -401,12 +406,25 @@ public class TSeahorseTeleportState : MaverickState {
 
 			if (dir != 0) {
 				var move = new Point(100 * dir, 0);
-				var hitGroundMove = Global.level.checkTerrainCollisionOnce(maverick, dir * 20, 20);
-				if (hitGroundMove == null) {
-				} else {
+				//var hitGroundMove = Global.level.checkTerrainCollisionOnce(maverick, dir * 20, 20);
+				//if (hitGroundMove == null) {
+				//} else {
 					maverick.move(move);
 					maverick.frameSpeed = 1;
-				}
+				//}
+			}
+
+			if (input.isPressed(Control.Jump, player) && maverick.grounded)
+				 {
+				maverick.vel.y = -maverick.getJumpPower();
+				maverick.changeSpriteFromName("teleport_jump", false);
+				spriteCD = 0.15f;
+			}
+
+			if (maverick.sprite.name.Contains("teleport_jump") && maverick.grounded && spriteCD <= 0) {
+				maverick.changeSpriteFromName("teleport", false);
+					maverick.acidSplashParticles(maverick.pos, false, 1, 1, ProjIds.TSeahorseAcid2);
+				maverick.acidFadeEffect();
 			}
 
 			if (input.isPressed(Control.Dash, player) ||

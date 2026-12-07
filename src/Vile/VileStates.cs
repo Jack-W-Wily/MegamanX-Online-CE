@@ -27,7 +27,7 @@ public class CallDownMech : CharState {
 	public CallDownMech(RideArmor rideArmor, bool isNew, string transitionSprite = "") : base("call_down_mech", "", "", transitionSprite) {
 		this.rideArmor = rideArmor;
 		this.isNew = isNew;
-		superArmor = true;
+		armoredHits = 2;
 	}
 
 	public override void update() {

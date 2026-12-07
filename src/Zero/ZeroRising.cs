@@ -169,7 +169,13 @@ public class ZeroUppercut : ZeroState {
 		}
 
 		if (canDownSpecial()) {
-			if (player.input.isAPressed(player) && player.input.isHeld(Control.Down, player)) {
+				// Air attack.
+		if (player.input.isR2Pressed(player)) {
+			
+					character.changeState(new Tenkuha(), true);
+				
+		}
+		else	if (player.input.isAPressed(player) && player.input.isHeld(Control.Down, player)) {
 				if (zero != null) {
 					character.changeState(new ZeroDownthrust(zero.downThrustA.type), true);
 					return;

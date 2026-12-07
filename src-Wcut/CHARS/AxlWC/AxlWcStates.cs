@@ -543,7 +543,10 @@ public class EvasionBarrageWC : CharState {
 	public bool exitCond;
 	public int lastFrameFired;
 
-	public EvasionBarrageWC() : base("evasionshot") { }
+	public EvasionBarrageWC() : base("evasionshot") {
+		
+		normalCtrl = true;
+	}
 
 	public override void update() {
 		base.update();
@@ -587,14 +590,7 @@ public class EvasionBarrageWC : CharState {
 			exitCond = true;
 		}
 		if (exitCond && character.frameIndex != 5 && character.frameIndex != 3) {
-			axl.armAngle = 0;
-			character.xPushVel = -100 * character.xDir;
-			if (pushBackSpeed > 0) {
-				character.vel.y = -pushBackSpeed;
-			}
-			else if (character.vel.y > 0) {
-				character.vel.y *= 0.5f;
-			}
+			
 			character.changeToIdleOrFall();
 		}
 	}
@@ -622,7 +618,9 @@ public class EvasionBarrage : CharState {
 	public bool exitCond;
 	public int lastFrameFired;
 
-	public EvasionBarrage() : base("evasionshot") { }
+	public EvasionBarrage() : base("evasionshot") {
+		normalCtrl = true;
+	}
 
 	public override void update() {
 		base.update();
@@ -666,14 +664,6 @@ public class EvasionBarrage : CharState {
 			exitCond = true;
 		}
 		if (exitCond && character.frameIndex != 5 && character.frameIndex != 3) {
-			axl.armAngle = 0;
-			character.xPushVel = -100 * character.xDir;
-			if (pushBackSpeed > 0) {
-				character.vel.y = -pushBackSpeed;
-			}
-			else if (character.vel.y > 0) {
-				character.vel.y *= 0.5f;
-			}
 			character.changeToIdleOrFall();
 		}
 	}

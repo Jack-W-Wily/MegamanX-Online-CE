@@ -562,13 +562,6 @@ public class EvasionBarrageWA : CharState {
 		}
 		if (exitCond && character.frameIndex != 5 && character.frameIndex != 3) {
 			axl.armAngle = 0;
-			character.xPushVel = -100 * character.xDir;
-			if (pushBackSpeed > 0) {
-				character.vel.y = -pushBackSpeed;
-			}
-			else if (character.vel.y > 0) {
-				character.vel.y *= 0.5f;
-			}
 			character.changeToIdleOrFall();
 		}
 	}
@@ -928,10 +921,10 @@ public class RainStormWA : CharState {
 			projTime += character.speedMul;
 			if (projTime >= 4 && character.frameIndex >= 6) {
 				projTime = 0;
-				new BlueBulletProj(
-					axl, gunpos.addxy(0, -20), 64,
-					player.getNextActorNetId(), sendRpc: true
-				);
+			//	new BlueBulletProj(
+			//		axl, gunpos.addxy(0, -20), 64,
+			//		player.getNextActorNetId(), sendRpc: true
+			//	);
 				if (character.frameIndex >= 7) {
 					new AxlMeleeBullet(
 						axl, gunpos.addxy(0, -20), character.xDir,

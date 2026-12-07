@@ -69,6 +69,7 @@ public class TunnelRhino : Maverick {
 			new TunnelRShootState(false),
 			new TunnelRShoot2State(),
 			new TunnelRDashState(),
+			new TunnelRShootState(true),
 		];
 	}
 
@@ -116,8 +117,8 @@ public class TunnelRhino : Maverick {
 	public override Projectile? getMeleeProjById(int id, Point pos, bool addToLevel = true) {
 		return (MeleeIds)id switch {
 			MeleeIds.Dash => new GenericMeleeProj(
-				weapon, pos, ProjIds.TunnelRDash, player,
-				4, Global.defFlinch, addToLevel: addToLevel
+				weapon, pos, ProjIds.HeavyPush, player,
+				4, 0, addToLevel: addToLevel
 			),
 			MeleeIds.Fall => new GenericMeleeProj(
 				weapon, pos, ProjIds.TunnelRStomp, player,

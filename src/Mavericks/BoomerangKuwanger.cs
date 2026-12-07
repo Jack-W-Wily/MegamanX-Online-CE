@@ -138,7 +138,8 @@ public class BoomerangKuwanger : Maverick {
 		return [
 			getShootState(),
 			new BoomerKDeadLiftState(),
-			new BoomerKDeadLiftState(),
+			new BoomerORAORA(),
+			new BoomerKick(),
 		];
 	}
 

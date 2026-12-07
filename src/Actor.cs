@@ -1212,6 +1212,12 @@ public partial class Actor : GameObject {
 			return;
 		}
 
+		if (sprite.name.Contains("frozen") ){
+			Global.sprites["frozen_block"].draw(
+				0, pos.x + x - (xDir * 2), pos.y + y + 1, xDir, 1, null, 1, 1, 1, zIndex + 1
+			);
+		}
+
 		//console.log(this.pos.x + "," + this.pos.y);
 
 		float drawX = MathF.Round(pos.x);

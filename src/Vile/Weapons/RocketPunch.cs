@@ -245,6 +245,7 @@ public class GoGetterRightProj : Projectile {
 	) {
 		weapon = GoGetterRight.netWeapon;
 		damager.damage = 3;
+		hitSound = "kofhtsnd_clamp1";
 		damager.flinch = Global.halfFlinch;
 		damager.hitCooldown = 30;
 		vel = new Point(500 * xDir, 0);
@@ -334,6 +335,7 @@ public class InfinityGigProj : Projectile {
 		projId = (int)ProjIds.InfinityGig;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
+		hitSound = "kofhtsnd_clamp2";
 		minTime = 0.2f;
 		maxReverseTime = 0.4f;
 		if (ownerPlayer.character != null) setzIndex(ownerPlayer.character.zIndex - 100);
@@ -375,7 +377,7 @@ public class InfinityGigProj : Projectile {
 				Point targetPos = target.getCenterPos();
 				move(pos.directionToNorm(targetPos).times(500));
 				if (pos.distanceTo(targetPos) < 5) {
-					reversed = true;
+					//reversed = true;
 				}
 				forceNetUpdateNextFrame = true;
 			}
@@ -404,6 +406,9 @@ public class InfinityGigProj : Projectile {
 		base.onHitDamagable(damagable);
 		if (locallyControlled) {
 			reversed = true;
+			Global.level.delayedActions.Add(new DelayedAction(() => {
+					reversed = false;
+				}, 0.2f));
 		}
 		if (isRunByLocalPlayer()) {
 			reversed = true;
@@ -427,6 +432,7 @@ public class SpoiledBratProj : Projectile {
 		damager.flinch = Global.halfFlinch;
 		damager.hitCooldown = 6;
 		vel = new Point(600 * xDir, 0);
+		hitSound = "kofhtsnd_clamp1";
 		projId = (int)ProjIds.SpoiledBrat;
 		destroyOnHit = true;
 		shouldShieldBlock = false;

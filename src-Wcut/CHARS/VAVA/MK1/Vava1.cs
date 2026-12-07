@@ -970,6 +970,7 @@ public class VAVA1 : Vile {
 		SpeedDemon,
 
 		AirRaid,
+		AirRaid2,
 
 
 	}
@@ -995,6 +996,7 @@ public class VAVA1 : Vile {
 			"vava_dash_grab" => MeleeIds.Grabmk2dash,
 			"vava_hoticecle" => MeleeIds.HotIcecle,
 			"vava_drop_kick"=> MeleeIds.DropKick,
+			"vava_air_raid"=> MeleeIds.AirRaid2,
 			"vava_cannon_execution" => MeleeIds.CannonExecution,
 			"vava_green_eyed_lamp" => MeleeIds.GreenEyedLamp,
 			"vava_burensen_1" => MeleeIds.BurensenStart,
@@ -1125,6 +1127,7 @@ public class VAVA1 : Vile {
 
 
 
+
 			(int)MeleeIds.Kote => new GenericMeleeProj(
 				new KRMelee(), projPos, ProjIds.KRStandingKick, player,
 				2, 40, 20, isReflectShield: true,
@@ -1183,8 +1186,8 @@ public class VAVA1 : Vile {
 			),
 
 			(int)MeleeIds.GreenEyedLamp => new GenericMeleeProj(
-				new RyuenjinWeapon(), projPos, ProjIds.Ryuenjin, player,
-				2, 30, 20, isReflectShield: true,
+				new RyuenjinWeapon(), projPos, ProjIds.Ryuenjin2, player,
+				2, 0, 20, isReflectShield: true,
 				ShouldClang: false, isZSaberEffect: true,
 				addToLevel: addToLevel, isJuggleProjectile : true,  hitSound : "htsnd_punch_3"
 			),
@@ -1194,6 +1197,13 @@ public class VAVA1 : Vile {
 				1, 0, 20, isReflectShield: true,
 				ShouldClang: false, isZSaberEffect: true,
 				addToLevel: addToLevel, isJuggleProjectile : true, hitSound: "htsnd_lighting"
+			),
+
+			(int)MeleeIds.AirRaid2 => new GenericMeleeProj(
+				new KRMelee(), projPos, ProjIds.ForceGrabState, player,
+				1, 50, 15, isReflectShield: true,
+				ShouldClang: false, isZSaberEffect: true,
+				addToLevel: addToLevel, hitSound : "kofhtsnd_clamp2", isJuggleProjectile : true
 			),
 
 			_ => null

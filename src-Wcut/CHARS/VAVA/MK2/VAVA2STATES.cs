@@ -633,53 +633,8 @@ public class VileAirRaid : CharState {
 			character.changePos(Point.lerp(character.pos, snapPos, 0.25f));
 
 	if (!character.sprite.name.Contains("claudio")){
-	if (!player.input.isHeld(Control.Down, player) 
-			&& player.input.isPressed(Control.Shoot, player)) {
-
-		
-			if (Helpers.randomRange(0,3) == 1 ){
-			character.changeSpriteFromName("punch_2", true);
-			sprite = "punch_2";
-			
-			}
-			else if (Helpers.randomRange(0,3) == 2){
-			character.changeSpriteFromName("kick", true);
-			sprite = "kick";
-			
-			}
-			else if (Helpers.randomRange(0,3) == 3 ){
-			character.changeSpriteFromName("kick_2", true);
-			sprite = "kick_2";
-			
- 			} 
-			else {
-				character.changeSpriteFromName("punch_1", true);
-				sprite = "punch_1";
-			}
-			
-		}
-
-			if ( player.input.isHeld(Control.Down, player) 
-			&& player.input.isPressed(Control.Shoot, player)) {
-			character.changeSpriteFromName("air_bomb_attack", true);	
-			sprite = "air_bomb_attack";
-		}
-
-
-			if (player.input.isPressed(Control.R2, player)) {
-			character.changeSpriteFromName("cannon_air", true);	
-				character.playSound("buster", true);
-				sprite = "cannon_air";
-		}
-
-		
-
-
-
-		if (player.input.isPressed(Control.Jump, player)) {
+		if (stateTime > 1.5f) {
 			character.changeToIdleOrFall();
-			character.vel.y = -character.getJumpPower();
-			return;
 		}
 		
 	} else {

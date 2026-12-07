@@ -138,7 +138,8 @@ public class MagnaCentipede : Maverick {
 		return [
 			new MagnaCShootState(),
 			new MagnaCMagnetPullState(),
-			new MagnaCMagnetMineState(true)
+			new MagnaCMagnetMineState(true),
+			new MagnaCMagnetMineState(false)
 		];
 	}
 

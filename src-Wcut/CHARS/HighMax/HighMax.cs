@@ -193,7 +193,7 @@ public class HighMax : Character {
 
 
 		if (charState is ZeroGrabStart) {
-            charState.superArmor = true;
+            charState.armoredHits = 3;
         }
 		if (charState is ZeroGrabEX) {
             charState.invincible = true;

@@ -448,10 +448,16 @@ public class Vile : Character {
 		}
 
 
-		if (player.input.checkShoryuken2(player, xDir, Control.Special1) && player.superAmmo >= 32
+		if ((rightPressedTimes > 1  && xDir > 0 && player.input.isHeld(Control.Right, player) || leftPressedTimes > 1 && xDir < 0 && player.input.isHeld(Control.Left, player)) && downPressedTimes > 1 &&
+			player.input.isBPressed(player) &&
+			 player.superAmmo >= 32
 		
 		){
+			if (this is not VAVA2){
 			changeState(new VavaBurensen1(), true);	
+			} else {
+				changeState(new GiganticPressure(6), true);	
+			}
 			player.superAmmo = 0;
 			playSound("chingX4");
 		}

@@ -368,7 +368,7 @@ public class MK2NapalmGrenadeProj : Projectile {
 		collider?.wallOnly = true;
 		fadeSound = "explosionX3";
 		fadeSprite = "explosion";
-		damager.flinch = Global.defFlinch;
+		damager.flinch = Global.superFlinch + 40;
 		if (rpc) {
 			rpcCreate(pos, owner, ownerPlayer, netId, xDir);
 		}
@@ -408,11 +408,13 @@ public class MK2NapalmProj : Projectile {
 	) {
 		weapon = FireGrenade.netWeapon;
 		damager.damage = 1;
+		damager.flinch = Global.superFlinch;
 		damager.hitCooldown = 60;
 		vel = new Point(100 * xDir, 0);
 		maxTime = 2;
 		projId = (int)ProjIds.FlameRoundProj;
 		useGravity = true;
+		isLiftProjectile = true;
 		collider?.wallOnly = true;
 		destroyOnHit = false;
 		shouldShieldBlock = false;
@@ -458,9 +460,11 @@ public class MK2NapalmFlame : Projectile {
 		damager.hitCooldown = 60;
 		projId = (int)ProjIds.FlameRoundFlameProj;
 		useGravity = true;
+		isLiftProjectile = true;
 		collider?.wallOnly = true;
 		destroyOnHit = true;
 		shouldShieldBlock = false;
+		damager.flinch = Global.superFlinch;
 		gravityModifier = 0.25f;
 		maxTime = 48f / 60f;
 		if (rpc) {
@@ -525,7 +529,7 @@ public class SplashHitGrenadeProj : Projectile {
 		weapon = SplashHit.netWeapon;
 		damager.damage = 2;
 		damager.hitCooldown = 12;
-		damager.flinch = Global.defFlinch;
+		damager.flinch = Global.superFlinch;
 		projId = (int)ProjIds.SplashHitGrenade;
 		vel = new Point(150 * xDir, -200);
 		fadeSound = "explosionX3";

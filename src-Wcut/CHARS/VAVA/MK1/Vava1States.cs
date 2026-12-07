@@ -699,6 +699,10 @@ public class VileDashChargeState : CharState {
 	}
 }
 
+
+
+
+
 public class VileDashState : CharState {
 	float trailTime;
 	float chargeTime;
@@ -738,6 +742,61 @@ public class VileDashState : CharState {
 		base.onExit(newState);
 	}
 }
+
+
+
+
+
+
+
+
+
+public class GiganticPressure : CharState {
+	float trailTime;
+	float chargeTime;
+
+	Character? target;
+
+
+	public GiganticPressure(float chargeTime) : base("hyperdash_attack", "") {
+		this.chargeTime = chargeTime;
+		invincible = true;
+	}
+
+	public override void update() {
+		base.update();
+		character.isDashing = true;
+		if (player == null) return;
+		character.move(new Point(character.xDir * 400, 0));
+
+		if (player.input.isPressed(Control.Dash, player) || stateTime > chargeTime) {
+			character.changeToIdleOrFall();
+		}
+		
+
+			CollideData? collideData = Global.level.checkTerrainCollisionOnce(character, character.xDir, 0);
+		if (collideData != null && collideData.isSideWallHit() && character.ownedByLocalPlayer) {
+		character.changeState(new VileDashStateEnd(), true);
+		character.playSound("dynamopillar", forcePlay: false, sendRpc: true);
+					new DynamoBeam(new ElectricSpark(), character.pos.addxy(30 * character.xDir,0), character.xDir,player, player.getNextActorNetId(), sendRpc: true);
+			
+		}
+	}
+
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+		character.playSound("ching", sendRpc: true);
+		new GigaCrushBackwall(character.pos, character);
+		new HitStop(character.pos, player, player.getNextActorNetId(), 
+		player.ownedByLocalPlayer, overrideTime: 0.3f, sendRpc: true);
+		character.stopMoving();
+	}
+
+	public override void onExit(CharState? newState) {
+		base.onExit(newState);
+	}
+}
+
 
 
 

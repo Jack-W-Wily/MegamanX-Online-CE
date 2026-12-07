@@ -61,6 +61,7 @@ public class CrushCrawfish : Maverick {
 			new CrushCShootArmState(),
 			getShootState(true),
 			new CrushCDashState(),
+			new CrushCDashState(),
 		];
 	}
 

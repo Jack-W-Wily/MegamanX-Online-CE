@@ -110,7 +110,7 @@ public class PlasmaGunProj : Projectile {
 		Point bulletDir, ushort netProjId, bool sendRpc = false
 	) : base(
 		weapon, pos, 1, 600, 3, player, "plasmagun_proj",
-		Global.defFlinch, 0.25f, netProjId, player.ownedByLocalPlayer
+		0, 0.25f, netProjId, player.ownedByLocalPlayer
 	) {
 		projId = (int)ProjIds.PlasmaGunProj;
 		shouldShieldBlock = false;

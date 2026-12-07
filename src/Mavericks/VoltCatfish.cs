@@ -90,6 +90,7 @@ public class VoltCatfish : Maverick {
 			getShootState(true),
 			getSpecialState(),
 			new VoltCUpBeamState(),
+			new VoltCUpBeamState(),
 		];
 	}
 

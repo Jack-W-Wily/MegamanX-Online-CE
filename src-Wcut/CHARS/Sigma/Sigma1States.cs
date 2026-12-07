@@ -671,6 +671,124 @@ public class SigmaGrabEX : CharState {
 
 
 
+public class SigmaDashGrab : CharState {
+
+
+	public SigmaDashGrab() : base("dash_grab") {
+		immuneToWind = true;
+		enterSound = "GDash";
+		invincible = true;
+	}
+
+	public override void update() {
+		base.update();
+		character.move(new Point(character.xDir * 250, 0));
+
+	
+		if (character.isAnimOver()) {
+			character.changeToIdleOrFall();
+			return;
+		}
+
+
+	}
+
+    public override void onEnter(CharState oldState) {
+        base.onEnter(oldState);
+        character.useGravity = false;
+	}
+
+    public override void onExit(CharState? newState) {
+        base.onExit(newState);
+        character.useGravity = true;
+        character.slideVel = character.xDir * character.getDashSpeed() * 0.9f;
+	}
+}
+
+
+
+
+
+public class SigmaVampireGrab : CharState {
+
+
+	private float specialPressTime;
+	
+	public float pushBackSpeed;
+
+	public SigmaVampireGrab(string transitionSprite = "")
+		: base("vampire_grab", "", "", transitionSprite)
+	{
+	airMove = true;
+	}
+
+	float leechTime = 1;
+
+	bool UsedGrabFinisherOnce;
+
+	public override void update()
+	{	
+		leechTime += Global.spf;
+		
+			if (leechTime > 0.3f) {
+				leechTime = 0;
+				character.addHealth(1f);
+			}
+		
+		if (!character.grounded && pushBackSpeed > 0) {
+			character.useGravity = false;
+			character.move(new Point(-60 * character.xDir, -pushBackSpeed * 2f));
+			pushBackSpeed -= 7.5f;
+		} else {
+			if (!character.grounded) {
+				character.move(new Point(-30 * character.xDir, 0));
+			}
+			character.useGravity = true;
+		}
+
+
+		if (player.input.isAPressed(player) && player.input.isHeld(Control.Up, player)  && !UsedGrabFinisherOnce) {
+			UsedGrabFinisherOnce = true;
+			sprite = "grab_kick";
+			character.changeSpriteFromNameIfDifferent("grab_kick", true);
+		}
+
+		if (player.input.isAPressed(player) && player.input.isLeftOrRightHeld(player) && !UsedGrabFinisherOnce) {
+			UsedGrabFinisherOnce = true;
+			sprite = "throw_start";
+			character.turnToInput(player.input, player);
+			character.changeSpriteFromNameIfDifferent("throw_start", true);
+		}
+
+		
+
+		base.update();
+		Helpers.decrementTime(ref specialPressTime);
+		if (character.isAnimOver()) {
+			character.changeToIdleOrFall();
+		}
+	}
+
+	public override void onEnter(CharState oldState) {
+		base.onEnter(oldState);
+		character.playSound("distortion_a", sendRpc: true);
+		if (!character.grounded) {
+			character.stopMoving();
+			pushBackSpeed = 100;
+		}
+		//character.playSound("rocketPunch", forcePlay: false, sendRpc: true);
+		}
+
+	public override void onExit(CharState? newState) {
+		base.onExit(newState);
+		character.useGravity = true;
+    }
+}
+
+
+
+
+
 public class SigmaStinger : CmdSigmaStateWC {
 	bool fired;
 
@@ -878,7 +996,7 @@ public class HeavySlash1 : CharState {
 
 
 	public HeavySlash1() : base("slash_1", "", "", "") {
-		superArmor = true;
+		
 	}
 
 	public override void update() {
@@ -923,7 +1041,7 @@ public class HeavySlash2 : CharState {
 	public RekkohaEffect? effect;
 
 	public HeavySlash2() : base("slash_2", "", "", "") {
-	superArmor = true;
+	
 	}
 
 	public override void update() {
@@ -965,7 +1083,7 @@ public class HeavySlash3 : CharState {
 	
 
 	public HeavySlash3() : base("slash_3", "", "", "") {
-	superArmor = true;
+	
 	}
 
 	public override void update() {

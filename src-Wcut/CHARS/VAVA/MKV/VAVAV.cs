@@ -787,7 +787,7 @@ public float CannonCD;
 						player.vileAmmo -= 7;
 				
 					playSound("vileMissile", true);
-					new TorpedoProjX(pos.addxy(-xDir * 5, -32), xDir, this, player, player.getNextActorNetId(true), rpc: true);
+					new HighmaxStunShot(pos.addxy(-xDir * 5, -32), xDir, this, player, player.getNextActorNetId(true), rpc: true);
 		
 					player.vileAmmo -= 15;
 				}
@@ -1411,10 +1411,19 @@ public float CannonCD;
 
 		if (sprite.name.Contains("green_eyed_lamp")) {
 			return new GenericMeleeProj(
-				new VileStomp(), centerPoint, ProjIds.BlockableWeakLaunch, player,
-				1f, 35, 5f, isDeflectShield: true, clashTier: ClashTier.Weak
+				new VileStomp(), centerPoint, ProjIds.Ryuenjin2, player,
+				1f, 0, 5f, isDeflectShield: true, clashTier: ClashTier.Weak
 			, addToLevel : true);
 		}
+
+
+		if (sprite.name.Contains("air_raid")) {
+			return new GenericMeleeProj(
+				new VileStomp(), centerPoint, ProjIds.ForceGrabState, player,
+				1f,50, 15f, isDeflectShield: true, clashTier: ClashTier.Weak, hitSound : "htsnd_slash_deep2"
+			, addToLevel : true);
+		}
+
 
 		if (sprite.name.Contains("punch_1")) {
 			return new GenericMeleeProj(
@@ -1429,7 +1438,7 @@ public float CannonCD;
 				2, 0, 15f, isDeflectShield: true, clashTier: ClashTier.Weak, hitSound : "htsnd_slash_deep3"
 			, addToLevel : true);
 		}
-		if (sprite.name.Contains("kick")  && !sprite.name.Contains("drop") && !sprite.name.Contains("kick_3") && !sprite.name.Contains("super")) {
+		if (sprite.name.Contains("kick")  && !sprite.name.Contains("drop") && !sprite.name.Contains("kick_3") && !sprite.name.Contains("super") && charState is not RisingSpecterState) {
 			return new GenericMeleeProj(
 				new VileStomp(), centerPoint, ProjIds.SigmaSwordBlock, player,
 				1, 25, 15f, isDeflectShield: true, clashTier: ClashTier.Weak, hitSound : "kofhtsnd_clamp2"
@@ -1454,7 +1463,7 @@ public float CannonCD;
 		if (sprite.name.Contains("hyperdash_attack") && !sprite.name.Contains("b")) {
 			return new GenericMeleeProj(
 				new VileStomp(), centerPoint, ProjIds.HeavyPush, player,
-				2, 0, 10f, isDeflectShield: true, clashTier: ClashTier.Weak
+				4, 0, 30f, isDeflectShield: true, clashTier: ClashTier.Weak
 			, addToLevel : true);
 		}
 
@@ -1472,7 +1481,7 @@ public float CannonCD;
 			, addToLevel : true);
 		}
 
-		if (sprite.name.Contains("kick_3")) {
+		if (sprite.name.Contains("kick_3") && charState is not RisingSpecterState ) {
 			return new GenericMeleeProj(
 				new VileStomp(), centerPoint, ProjIds.VileAirRaidPlusKnock, player,
 				2, 0, 15f, isDeflectShield: true

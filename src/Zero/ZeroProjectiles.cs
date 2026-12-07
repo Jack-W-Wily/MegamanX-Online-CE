@@ -10,7 +10,7 @@ public class ZBuster2Proj : Projectile {
 	) {
 		weapon = ZeroBuster.netWeapon;
 		damager.damage = 2;
-		damager.flinch = Global.defFlinch;
+		damager.flinch = Global.defFlinch + 4;
 		vel = new Point(350 * xDir, 0);
 		fadeOnAutoDestroy = true;
 		fadeSprite = "buster2_fade";
@@ -44,11 +44,11 @@ public class ZBuster3Proj : Projectile {
 	public ZBuster3Proj(
 		Point pos, int xDir, Actor owner, Player player, ushort? netId, bool rpc = false
 	) : base(
-		pos, xDir, owner, "zbuster2", netId, player	
+		pos, xDir, owner, "zbuster3", netId, player	
 	) {
 		weapon = ZeroBuster.netWeapon;
-		damager.damage = 4;
-		damager.flinch = Global.defFlinch;
+		damager.damage = 2;
+		damager.flinch = Global.defFlinch + 6;
 		vel = new Point(350 * xDir, 0);
 		fadeOnAutoDestroy = true;
 		fadeSprite = "buster2_fade";
@@ -104,13 +104,13 @@ public class ZBuster4Proj : Projectile {
 		pos, xDir, owner, "zbuster4", netId, player	
 	) {
 		weapon = ZeroBuster.netWeapon;
-		damager.damage = 6;
-		damager.flinch = Global.defFlinch;
+		damager.damage = 5;
+		damager.flinch = Global.superFlinch;
 		vel = new Point(350 * xDir, 0);
 		fadeOnAutoDestroy = true;
 		fadeSprite = "buster3_fade";
 		reflectable = true;
-		maxTime = 0.5f;
+		maxTime = 0.6f;
 		projId = (int)ProjIds.ZBuster4;
 		ZBuster2Proj.hyorogaCode(this, player);
 		if (rpc) {
@@ -240,7 +240,7 @@ public class GenmuProj : Projectile {
 		vel = new Point(300 * xDir, 0);
 		this.type = type;
 		initY = pos.y;
-		maxTime = 0.5f;
+		maxTime = 2f;
 		destroyOnHit = false;
 		
 		xScale = 0.75f;

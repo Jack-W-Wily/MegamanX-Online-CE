@@ -100,6 +100,7 @@ public class LaunchOctopus : Maverick {
 			new LaunchOShoot(grounded),
 			new LaunchOHomingTorpedoState(),
 			new LaunchOWhirlpoolState(),
+			new LaunchOHomingTorpedoState(),
 		];
 	}
 

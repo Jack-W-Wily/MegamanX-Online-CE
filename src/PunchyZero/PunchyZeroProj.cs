@@ -91,7 +91,7 @@ public class RedBuster : Projectile {
 	) {
 		weapon = XBuster.netWeapon;
 		damager.damage = 8;
-		damager.flinch = 50;
+		damager.flinch = 0;
 		vel = new Point(350 * xDir, 0);
 		fadeOnAutoDestroy = true;
 		fadeSprite = "buster3_fade";

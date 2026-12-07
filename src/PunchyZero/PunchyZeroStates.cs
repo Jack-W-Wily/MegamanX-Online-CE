@@ -64,6 +64,7 @@ public class PZeroPunchRun : PZeroGenericMeleeState {
 		projId = (int)ProjIds.PZeroPunch;
 		soundFrame = 1;
 		comboFrame = 3;
+		normalCtrl = true;
 	}
 
 	public override bool altCtrlUpdate(bool[] ctrls) {
@@ -189,9 +190,12 @@ public class PZeroSpinKick : PZeroGenericMeleeState {
 			soundTime = 9;
 			character.playSound("spinkick", sendRpc: true);
 		}
+	
+	
 		float iXDir = player.input.getXDir(player);
 		if (iXDir != 0 && iXDir != character.xDir || player.input.isPressed(Control.Dash, player)) {
 			character.changeToIdleOrFall();
+			character.slideVel = character.xDir * character.getDashSpeed() * 0.3f;
 			return;
 		}
 		dashTime += Global.speedMul;
@@ -551,7 +555,25 @@ public class PZeroShoryuken : PZeroState {
 		}
 
 		if (canDownSpecial() &&
-			(zero.shootPressTime > 0 || zero.specialPressTime > 0) &&
+			(zero.shootPressTime > 0 ) &&
+			player.input.getYDir(player) == 1
+		) {
+			character.changeState(new PZeroDiveKickState2(), true);
+			return;
+		}
+
+
+		if (canDownSpecial() &&
+			( zero.specialPressTime > 0) &&
+			player.input.getYDir(player) != 1
+		) {
+			character.changeState(new PZeroKick(), true);
+			return;
+		}
+
+
+		if (canDownSpecial() &&
+			( zero.specialPressTime > 0) &&
 			player.input.getYDir(player) == 1
 		) {
 			character.changeState(new PZeroDiveKickState(), true);
@@ -962,6 +984,7 @@ public class ZX1AkaBuster : CharState {
 	public float pushBackSpeed;
 
 	public ZX1AkaBuster(string transitionSprite = "") : base("air_buster", "", "", transitionSprite) {
+		canGainMeter = false;
 	}
 
 	public override void update() {
@@ -1099,6 +1122,10 @@ public class ZX1BurnKnuckle : CharState {
 	public override void update() {
 		base.update();
 
+
+		if (spcCancel) {
+			normalCtrl = true;
+		}
 		if (character.frameIndex > 2  && character.frameIndex <11){
 		character.move(new Point(character.xDir * 350, 0));
 		}

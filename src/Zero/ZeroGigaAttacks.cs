@@ -197,7 +197,7 @@ public class RakuhouhaProj : Projectile {
 		weapon = isCFlasher ? Messenkou.netWeapon : RakuhouhaWeapon.netWeapon;
 		damager.damage = 1;
 		damager.hitCooldown = 0;
-		damager.flinch = Global.defFlinch;
+		damager.flinch = Global.superFlinch + 5;
 		byteAngle = byteAngle % 256;
 		this.byteAngle = byteAngle;
 		vel = new Point(300 * xDir, 0);
@@ -214,7 +214,7 @@ public class RakuhouhaProj : Projectile {
 		} else {
 			damager.damage = 1;
 			damager.hitCooldown = 4;
-			damager.flinch = 10;
+			damager.flinch = Global.defFlinch;
 			destroyOnHit = false;
 			fadeSprite = "buster4_fade";
 			projId = (int)ProjIds.CFlasher;
@@ -234,7 +234,7 @@ public class RakuhouhaProj : Projectile {
 
 	public override void update() {
 		if (time > 0.2f && !isCFlasher) {
-			damager.damage = 4;
+			damager.damage = 6;
 
 		}
 	}

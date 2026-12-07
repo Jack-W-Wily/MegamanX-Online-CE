@@ -114,10 +114,10 @@ public class StrikeChainHooked : CharState {
 		return !character.charState.invincible;
 	}
 
-	public override bool canExit(Character character, CharState newState) {
-		if (newState is Die) return true;
-		return isDone;
-	}
+//	public override bool canExit(Character character, CharState newState) {
+//		if (newState is Die) return true;
+//		return isDone;
+//	}
 
 	public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);

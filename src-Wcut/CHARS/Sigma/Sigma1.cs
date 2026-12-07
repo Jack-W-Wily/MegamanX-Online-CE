@@ -68,7 +68,7 @@ public class Sigma1 : BaseSigma {
 							changeState(new SigmaFatalRayState(), true);	
 								}
 						} else {
-							if (isSum) {
+							if (isTag) {
 							changeState(new SigmaStinger(), true);
 							} else {
 							changeState(new VirusSlash2(), true);
@@ -86,6 +86,10 @@ public class Sigma1 : BaseSigma {
 								}
 
 							} else {
+
+							if (isTag) {
+							changeState(new SigmaDashGrab(), true);
+							} else {
 							if (OverDrive) {
 								
 							
@@ -94,6 +98,8 @@ public class Sigma1 : BaseSigma {
 							} else {
 								changeState(new HellGaze(), true);
 							}
+							}
+							
 						}
 						player.superAmmo -= 16;
 					}
@@ -112,16 +118,24 @@ public class Sigma1 : BaseSigma {
 			
 			&& player.mavericks.Count > 0 && !maverick.isAttacking() ) {
 				MaverickState mState;
+
+
+
 				if (player.input.isHeld(Control.Up, player)) {
+
 					mState = maverick.strikerStates()[2];
 					maverick.changeState(mState, true);
 				} else if (player.input.isHeld(Control.Down, player)) {
 					mState = maverick.strikerStates()[1];
 					maverick.changeState(mState, true);
 				} else {
+					if (player.input.isLeftOrRightHeld(player)) {
+						mState = maverick.strikerStates()[3];
+						maverick.changeState(mState, true);
+					}else {
 					mState = maverick.strikerStates()[0];
 					maverick.changeState(mState, true);
-					
+					}
 				}
 				
 
@@ -250,7 +264,7 @@ public class Sigma1 : BaseSigma {
 				
 				}
 
-		if (isSum){
+		if (isTag){
 			
 			if (lenientAttackPressed && saberCooldown == 0) {
 				saberCooldown = 0;
@@ -284,7 +298,11 @@ public class Sigma1 : BaseSigma {
 			if (grounded && charState is Idle || charState is Run || charState is Crouch) {
 				if (player.input.isHeld(Control.Special1, player) && ballWeapon.ammo > 0) {
 					sigmaAmmoRechargeCooldown = 0.5f;
-					changeState(new SigmaBallShootWC(), true);
+					if (downPressedTimes > 3) {
+						changeState(new SigmaBallShootWC(), true);
+					} else {
+					changeState(new HeavySlash2(), true);
+					}
 					return true;
 				}
 			}
@@ -357,60 +375,61 @@ public class Sigma1 : BaseSigma {
 				changeState(new SigmaSlashStateAirWC(), true);
 			}
 		}
-		if (isTag) {
+		
+		/*if (isTag) {
 
 
 
-		// Shoot button attacks.
-		if (lenientAttackPressed ) {
-			if (player.input.isHeld(Control.Up, player) && flag == null && grounded) {
-				
-					changeState(new SigmaUpDownSlashState(true), true);
-				
-				return true;
-			} else if (player.input.isHeld(Control.Down, player)) {
-				
-					changeState(new SigmaUpDownSlashState(false), true);
-				
-				return true;
-			}
-			
+					// Shoot button attacks.
+					if (lenientAttackPressed ) {
+						if (player.input.isHeld(Control.Up, player) && flag == null && grounded) {
+							
+								changeState(new SigmaUpDownSlashState(true), true);
+							
+							return true;
+						} else if (player.input.isHeld(Control.Down, player)) {
+							
+								changeState(new SigmaUpDownSlashState(false), true);
+							
+							return true;
+						}
+						
 
-			if (charState is WallSlide || charState is LadderClimb) {
-				if (charState is LadderClimb) {
-					int inputXDir = player.input.getXDir(player);
-					if (inputXDir != 0) {
-						xDir = inputXDir;
+						if (charState is WallSlide || charState is LadderClimb) {
+							if (charState is LadderClimb) {
+								int inputXDir = player.input.getXDir(player);
+								if (inputXDir != 0) {
+									xDir = inputXDir;
+								}
+							}
+							changeSprite(getSprite(charState.attackSprite), true);
+							playSound("sigma2slash", sendRpc: true);
+							return true;
+						}
+						if (charState is Dash) {
+							slideVel = xDir * getRunSpeed() * 1.65f;
+							changeState(new Sigma2DashSlashState(), true);
+						} else {
+							changeState(new SigmaClawState(charState, !grounded), true);
+						}
+						return true;
 					}
-				}
-				changeSprite(getSprite(charState.attackSprite), true);
-				playSound("sigma2slash", sendRpc: true);
-				return true;
-			}
-			if (charState is Dash) {
-				slideVel = xDir * getRunSpeed() * 1.65f;
-				changeState(new Sigma2DashSlashState(), true);
-			} else {
-				changeState(new SigmaClawState(charState, !grounded), true);
-			}
-			return true;
-		}
-		if (grounded && player.input.isPressed(Control.Special1, player) &&
-			flag == null && player.superAmmo >= 8
-		) {
-			if (!player.input.isHeld(Control.Up, player))  {
-				player.superAmmo -= 8;
-				changeState(new SigmaElectricBallState(), true);
-				return true;
-			} 
-			if (player.input.isHeld(Control.Up, player) && player.superAmmo >= 16) {
-				player.superAmmo -= 16;
-				changeState(new SigmaElectricBall2StateEX(), true);
-				return true;
-			}
-		}
+					if (grounded && player.input.isPressed(Control.Special1, player) &&
+						flag == null && player.superAmmo >= 8
+					) {
+						if (!player.input.isHeld(Control.Up, player))  {
+							player.superAmmo -= 8;
+							changeState(new SigmaElectricBallState(), true);
+							return true;
+						} 
+						if (player.input.isHeld(Control.Up, player) && player.superAmmo >= 16) {
+							player.superAmmo -= 16;
+							changeState(new SigmaElectricBall2StateEX(), true);
+							return true;
+						}
+					}
 
-		}
+		}*/
 
 
 		return base.attackCtrl();
@@ -537,9 +556,9 @@ public class Sigma1 : BaseSigma {
 		if (isStk && Global.sprites.ContainsKey("sigma_" + spriteName)) {
 			return "sigma_" + spriteName;
 		}
-		if (isTag && Global.sprites.ContainsKey("sigma2_" + spriteName)) {
-			return "sigma2_" + spriteName;
-		}
+	//	if (isTag && Global.sprites.ContainsKey("sigma2_" + spriteName)) {
+	//		return "sigma2_" + spriteName;
+	//	}
 		return "sigma1alt_" + spriteName;
 	}
 
@@ -594,7 +613,7 @@ public class Sigma1 : BaseSigma {
 			"sigma1alt_attack" => MeleeIds.StandingSlash,
 			"sigma1alt_ladder_attack" or "sigma1alt_wall_slide_attack"=> MeleeIds.GenericSlash,
 			"sigma1alt_attack_crouch" or "sigma1alt_attack_air" => MeleeIds.KiriOrochi,
-			"sigma1alt_grab_start" => MeleeIds.Grab,
+			"sigma1alt_grab_start" or "sigma1alt_dash_grab"=> MeleeIds.Grab,
 			"sigma1alt_grab_kick" => MeleeIds.Sigkick,
 			"sigma1alt_uppercut" => MeleeIds.Uppercut,
 			"sigma1alt_throw_start" => MeleeIds.Throw,

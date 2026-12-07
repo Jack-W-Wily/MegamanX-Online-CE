@@ -477,7 +477,21 @@ public class BossRockman : Character {
 							}				
 							break;
 						case 2 when isFacingTarget:
-							player.press(Control.Shoot);	
+								playSound("zeroLeapSNDx4", true);
+					changeState(new BossJump());
+					Global.level.delayedActions.Add(new DelayedAction(() => {
+						playSound("silkShot", true);
+						if (Helpers.randomRange(0,2)== 0){
+						new StingProj(pos, xDir, this, player, 1, player.getNextActorNetId(), true);
+						new StingProj(pos, xDir, this, player, 2, player.getNextActorNetId(), true);
+						new StingProj(pos, xDir, this, player, 3, player.getNextActorNetId(), true);
+						} else if (Helpers.randomRange(0,2)== 1){
+							new SilkShotProjCharged(pos, xDir, this, player, player.getNextActorNetId(), true);
+						} else {
+							new SilkShotProj(pos, xDir, this, player, player.getNextActorNetId(), true);
+						}
+					changeSpriteFromName("air_attack", true);
+					}, 0.2f));
 							break;
 						case 3 when isFacingTarget:
 						playSound("zeroLeapSNDx4", true);
