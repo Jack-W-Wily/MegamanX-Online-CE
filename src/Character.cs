@@ -1918,7 +1918,7 @@ public partial class Character : Actor, IDamagable {
 		&& player.currency > 0 && BurstCooldown == 0
 		) {
 			BurstCooldown = 5;
-			player.currency -= 1;
+			//player.currency -= 1;
 			changeState(new Idle(), true);
 			invulnTime = 1.5f;
 			new MechFrogStompShockwave(new XBuster(),
@@ -2918,7 +2918,7 @@ public partial class Character : Actor, IDamagable {
 	}
 
 	public virtual bool isToughGuyHyperMode() {
-		return false;//DamageScaling > 4;
+		return DamageScaling > 2;
 	}
 
 	public virtual void clenaseDmgDebuffs() {

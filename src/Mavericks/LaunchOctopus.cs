@@ -703,8 +703,8 @@ public class LaunchODrainState : OctopusMState {
 		base.onExit(newState);
 		maverick.useGravity = true;
 	//	victim?.releaseGrab(maverick);
-		var whirlpoolCooldown = maverick.stateCooldowns[typeof(LaunchOWhirlpoolState)];
-		whirlpoolCooldown.cooldown = whirlpoolCooldown.maxCooldown;
+	//	var whirlpoolCooldown = maverick.stateCooldowns[typeof(LaunchOWhirlpoolState)];
+	//	whirlpoolCooldown.cooldown = whirlpoolCooldown.maxCooldown;
 	}
 }
 

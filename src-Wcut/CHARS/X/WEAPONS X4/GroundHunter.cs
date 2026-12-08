@@ -87,13 +87,15 @@ public class GroundHunterProj : Projectile {
 		Player player, ushort? netProjId,
 		bool rpc = false
 	) : base(
-		weapon, pos, xDir, projSpeed, 1,
+		weapon, pos, xDir, projSpeed, 2,
 		player, "ground_hunter_proj", 0, 0,
 		netProjId, player.ownedByLocalPlayer
 	) {
 		projId = (int)ProjIds.GroundHunter;
 		this.player = player;
 		wallCrawlSpeed = projSpeed;
+		damager.damage = 2;
+		damager.flinch = Global.halfFlinch;
 		maxDistance = 250;
 		useGravity = false;
 		// gravityModifier = 0.5f;
@@ -188,12 +190,15 @@ public class GroundHunterChargedProj : Projectile {
 		bool rpc = false
 	) : base(
 		weapon, pos, xDir, 300, 4,
-		player, "ground_hunter_charged_proj", 4, 0.1f,
+		player, "ground_hunter_charged_proj", 2, 0.1f,
 		netProjId, player.ownedByLocalPlayer
 	) {
 		projId = (int)ProjIds.GroundHunterCharged;
 		maxTime = 1f;
 		this.player = player;
+		damager.damage = 2;
+		damager.hitCooldown = 4;
+		damager.flinch = Global.defFlinch;
 		destroyOnHit = false;
 		fadeSprite = "ground_hunter_fade";
 		fadeOnAutoDestroy = true;

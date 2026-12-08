@@ -243,19 +243,21 @@ public class ControlClone : CharState {
 		normalCtrl = false;
 		attackCtrl = false;
 		useDashJumpSpeed = true;
-	//	invincible = true;
+		
 	}
 
 	public override void onEnter(CharState oldState) {
 		base.onEnter(oldState);
 		character.useGravity = false;
 		character.stopMoving();
+		
 	}
 
 	public override void onExit(CharState? newState) {
 		base.onExit(newState);
 		character.shootAnimTime = 0;
 		character.useGravity = true;
+		
 	}
 
 	public override void update() {

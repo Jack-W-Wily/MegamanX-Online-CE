@@ -318,6 +318,10 @@ public class Damager {
 				case (int)ProjIds.HighmaxStunShot:
 				case (int)VAVA2ProjIds.ThunderBolt:
 				case (int)ProjIds.MorphMPowder:
+				case (int)ProjIds.LightningWebCharged:
+				case (int)ProjIds.LightningWebChargedProj:
+				case (int)ProjIds.LightningWeb:
+				case (int)ProjIds.LightningWebProj:
 					preCharacter?.paralize();
 					break;
 			}
@@ -626,6 +630,12 @@ public class Damager {
 					character.addIgFreezeProgress(4);
 					break;
 				case (int)ProjIds.ShotgunIceCharged:
+					character.addIgFreezeProgress(4, 5 * 60);
+					break;
+				case (int)ProjIds.FrostTower:
+					character.addIgFreezeProgress(4, 5 * 60);
+					break;
+				case (int)ProjIds.FrostTowerCharged:
 					character.addIgFreezeProgress(4, 5 * 60);
 					break;
 				case (int)ProjIds.ChillPIceBlow:
@@ -1211,7 +1221,7 @@ public class Damager {
 						Global.level.delayedActions.Add(new DelayedAction(() => {
 					owner.character.changeState(new VavaBurensen2(character));
 						}, 0.2f));
-						
+						character.BurstCooldown = 10;
 						character.changeState(new PushedOver2(owner.character.xDir), true);
 						break;
 					case (int)ProjIds.BurensenStomp:

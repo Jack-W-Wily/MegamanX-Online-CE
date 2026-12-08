@@ -192,7 +192,10 @@ public class MegamanX : Character {
 		Helpers.decrementFrames(ref barrierActiveTime);
 
 
-		if (this is XKai && charState is WarpIn ) {
+		if (charState is ControlClone) addRenderEffect(RenderEffectType.StealthModeBlue);
+		else removeRenderEffect(RenderEffectType.StealthModeBlue);
+
+		if (this is XKai && charState is WarpIn && player.XKaiAbsorbNum < 5) {
 			weapons.RemoveAll(w => w is not XBuster and not GigaCrush and not HyperCharge and not HyperNovaStrike);
 			
 		}
@@ -915,7 +918,7 @@ public class MegamanX : Character {
 	}
 
 	public override bool canCharge() {
-		if (stingActiveTime > 0 || chargedRollingShieldProj != null) {
+		if (stingActiveTime > 0 || chargedRollingShieldProj != null || charState is ControlClone)  {
 			return false;
 		}
 		return !isInvulnerableAttack() && !hasLockingProj();

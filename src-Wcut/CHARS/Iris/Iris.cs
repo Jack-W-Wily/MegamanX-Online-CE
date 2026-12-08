@@ -62,9 +62,7 @@ public class Iris : Character {
 		) {
 			changeState(new BlockWCUT(), true);
 		}
-		if (player.input.isL2Held(player) && player.input.isPressed(Control.Dash, player)) {
-			changeState(new WcutGenericDodgeF(), true);	
-		}
+		
 		if (player.input.isL2Held(player) && player.input.isAPressed(player)) {
 			changeState(new IrisGrabStart(), forceChange: true);
 		}
@@ -123,6 +121,15 @@ public class Iris : Character {
 	}
 
 	public override bool attackCtrl() {
+
+		if (player.input.isL2Held(player) && player.input.isPressed(Control.Dash, player)) {
+			if (GenericDodgeCD == 0) {
+			changeState(new WcutGenericDodgeF(), true);	
+			GenericDodgeCD = 0.3f;
+			}
+		}
+
+		
 		if (!Metamorphosis){
 			if (player.input.isHeld(Control.Down, player) && !grounded &&
 			player.input.isPressed(Control.Dash, player))

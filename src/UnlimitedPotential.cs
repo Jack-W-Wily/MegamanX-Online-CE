@@ -524,7 +524,10 @@ public class XUPGrabState : CharState {
 				} if ((victim.sprite.name.Contains("dynamo")) && !player.XKaiTimeStop){
 					player.XKaiTimeStop = true;
 					character.addDamageText("Now Time stops on Overdrive!", (int)FontType.Red);
-				} 
+				} if ((victim.sprite.name.Contains("axl")) && !player.XKaiAxlBuffs){
+					player.XKaiAxlBuffs = true;
+					character.addDamageText("Unlocked NewGen Bonus!", (int)FontType.Red);
+				}
 
 				if (victim is MegamanX mmx) {
 					if (mmx.hasUltimateArmor) {

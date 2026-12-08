@@ -99,11 +99,19 @@ public class XKai : MegamanX {
 		if (player.input.isL2Held(player)
 		&& player.input.isPressed(Control.Dash, player) && DodgeCD == 0) {
 
-
+			
 			changeState(new WarpDodge(pos), true);
 
 			DodgeCD = 1.2f;
 		}
+
+		if (player.input.isL2Held(player) && player.input.isPressed(Control.Dash, player)) {
+			if (GenericDodgeCD == 0) {
+			changeState(new WcutGenericDodgeF(), true);	
+			GenericDodgeCD = 0.3f;
+			}
+		}
+		
 
 
 
@@ -228,6 +236,19 @@ public class XKai : MegamanX {
 	public float bigSparkCD;
 	public override void update() {
 		base.update();
+
+
+		if (!isInDamageSprite()) {
+			if (player.input.checkDoubleTap(Control.Dash) &&
+				player.input.isPressed(Control.Dash, player) && canDash() && flag == null && GenericDodgeCD == 0 && player.XKaiAxlBuffs
+			) {
+				changeState(new SigDodge(), true);
+				GenericDodgeCD = 0.3f;
+			}
+
+		}
+
+
 		Helpers.decrementTime(ref SparkCD);
 		
 		Helpers.decrementTime(ref BurnerCD);
@@ -254,7 +275,7 @@ public class XKai : MegamanX {
 				player.superAmmo -= 32;
 			}
 			if (player.XKaiUAXBuffs) {
-				if (player.input.isPressed(Control.Dash, player) && !grounded && player.superAmmo > 5) {
+				if (player.input.isPressed(Control.Special2, player) && player.input.isHeld(Control.Dash,player) && player.superAmmo > 5) {
 					if (player.input.isHeld(Control.Up, player)) {
 						changeState(new NovaStrikeStateUpEX(), true);
 					} else if (player.input.isHeld(Control.Down, player)) {

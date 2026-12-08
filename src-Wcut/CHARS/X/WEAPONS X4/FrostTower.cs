@@ -94,8 +94,8 @@ public class FrostTowerProj : Projectile, IDamagable
 		Weapon weapon, Point pos, int xDir, 
 		Player player, ushort netProjId, bool rpc = false
 	) : base(
-		weapon, pos, xDir, 0, 1, player, "frosttower_proj", 
-		4, 0.5f, netProjId, player.ownedByLocalPlayer
+		weapon, pos, xDir, 0, 2, player, "frosttower_proj", 
+		0, 0.5f, netProjId, player.ownedByLocalPlayer
 	) {
 		maxTime = 2.5f;
 		projId = (int)ProjIds.FrostTower;

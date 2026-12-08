@@ -2043,6 +2043,7 @@ public void cleanupDeletedActors() {
 
 	public bool XKaiIXGrowthBuff;
 
+	public bool XKaiAxlBuffs;
 
 	public int XKaiDeathCount = 0;
 

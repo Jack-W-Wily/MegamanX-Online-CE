@@ -70,9 +70,7 @@ public override bool normalCtrl() {
 			changeState(new BlockWCUT(), true);
 			
 		}
-		if (player.input.isL2Held(player) && player.input.isPressed(Control.Dash, player)) {
-			changeState(new WcutGenericDodgeF(), true);	
-		}
+		
 		
 		
 		
@@ -92,7 +90,14 @@ public override bool normalCtrl() {
 public override bool attackCtrl() {
 	
 		
+		if (player.input.isL2Held(player) && player.input.isPressed(Control.Dash, player)) {
+			if (GenericDodgeCD == 0) {
+			changeState(new WcutGenericDodgeF(), true);	
+			GenericDodgeCD = 0.3f;
+			}
+		}
 
+		
 		if (player.input.isPressed(Control.Shoot,player)) {
 			
 			if (!player.input.isHeld(Control.Down,player)){

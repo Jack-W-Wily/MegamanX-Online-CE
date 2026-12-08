@@ -3,16 +3,16 @@ using System.Collections.Generic;
 
 namespace MMXOnline;
 
-public class SoulBodyClone : MegamanX {
+public class SoulBodyClone : XAnother {
 
 	Character owner = null!;
 	Player pl = null!;
 	float distance = 0;
 	const float maxDist = 64;
 	bool canMoveClone = false;
-	float lifeTime = 300;
-	public float maxHealth = 8;
-	public float health = 8;
+	float lifeTime = 600;
+	public float maxHealth = 15;
+	public float health = 15;
 	bool plasma;
 
 	public SoulBodyHologram2 proj;
@@ -37,11 +37,26 @@ public class SoulBodyClone : MegamanX {
 	//	player.clearXWeapons();
 	//	player.weapons.Clear();
 	//	player.weapons.Add(new XBuster());
-		player.changeWeaponSlot(0);
+	//	player.changeWeaponSlot(0);
 	}
 
 	public override void update() {
 		base.update();
+
+		
+		if (currentWeapon != null && canShoot() && !isInDamageSprite() &&(
+				player.input.isR2Pressed(player) && !isCharging() ||
+				currentWeapon.isStream && getChargeLevel() < 2 &&
+				player.input.isR2Held(player)
+			)
+		) {
+			if (currentWeapon.shootCooldown <= 0) {
+				shoot(0, specialBuster, false);
+				
+			}
+		}
+
+
 		if (proj == null){
 			proj = new SoulBodyHologram2(new SoulBody(), pos, xDir, player, player.getNextActorNetId(), true);
 		}
@@ -62,13 +77,7 @@ public class SoulBodyClone : MegamanX {
 		}
 	}
 
-	public override bool canCharge() {
-		return false;
-	}
-
-	public override bool canChangeWeapons() {
-		return false;
-	}
+	
 
 	public override void applyDamage(float fDamage, Player? attacker, Actor? actor, int? weaponIndex, int? projId) {
 		if (!ownedByLocalPlayer) return;
@@ -135,6 +144,11 @@ public class SoulBodyClone : MegamanX {
 
 	public override void onDestroy() {
 		base.onDestroy();
+
+
+		if (owner != null) {
+			owner.changePos(this.pos);
+		}
 	//	if (player.hasPlasma() && !plasma) {
 	//		new BusterForcePlasmaHit(
 	//			0, player.weapon, getCenterPos(), xDir, player,

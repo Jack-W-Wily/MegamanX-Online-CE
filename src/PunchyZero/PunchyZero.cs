@@ -439,8 +439,9 @@ public class PunchyZero : Character {
 
 		
 
-		if (player.input.isL2Held(player) && player.input.isPressed(Control.Dash, player)) {
+		if (player.input.isL2Held(player) && player.input.isPressed(Control.Dash, player) && GenericDodgeCD == 0) {
 			changeState(new WcutGenericDodgeF(), true);	
+			GenericDodgeCD = 0.3f;
 		}
 
 

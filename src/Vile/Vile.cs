@@ -448,7 +448,8 @@ public class Vile : Character {
 		}
 
 
-		if ((rightPressedTimes > 1  && xDir > 0 && player.input.isHeld(Control.Right, player) || leftPressedTimes > 1 && xDir < 0 && player.input.isHeld(Control.Left, player)) && downPressedTimes > 1 &&
+		if ((rightPressedTimes > 1  && xDir > 0 && player.input.isHeld(Control.Right, player) || 
+		leftPressedTimes > 1 && xDir < 0 && player.input.isHeld(Control.Left, player)) && upPressedTimes > 1 &&
 			player.input.isBPressed(player) &&
 			 player.superAmmo >= 32
 		
@@ -462,7 +463,12 @@ public class Vile : Character {
 			playSound("chingX4");
 		}
 
-		if (player.input.checkShoryuken(player, xDir, Control.R2) && player.superAmmo >= 32) {
+		if ((rightPressedTimes > 1  && xDir > 0 && player.input.isHeld(Control.Right, player) || 
+		leftPressedTimes > 1 && xDir < 0 && player.input.isHeld(Control.Left, player)) && upPressedTimes > 1 &&
+			player.input.isR2Pressed(player) &&
+			 player.superAmmo >= 32
+		
+		){
 			changeState(new RisingSpecterStart());
 			player.superAmmo = 0;
 		}

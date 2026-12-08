@@ -60,7 +60,10 @@ public class Zain : Character {
 	public override bool attackCtrl() {
 
 			if (player.input.isL2Held(player) && player.input.isPressed(Control.Dash, player)) {
+			if (GenericDodgeCD == 0) {
 			changeState(new WcutGenericDodgeF(), true);	
+			GenericDodgeCD = 0.3f;
+			};	
 		}
 
 

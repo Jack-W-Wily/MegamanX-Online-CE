@@ -473,9 +473,10 @@ public class Axl : Character {
 		if (sprite.name.Contains("string") || charState is DodgeRoll or EvasionBarrageWA
 		or AxlString1WA or AxlString2WA or AxlString3WA or AxlString4WA or AxlString5WA or RisingBarrageWA or RainStormWA or TailShotWA or OcelotSpin) {
 			if (player.input.checkDoubleTap(Control.Dash) &&
-				player.input.isPressed(Control.Dash, player) && canDash() && flag == null
+				player.input.isPressed(Control.Dash, player) && canDash() && flag == null && GenericDodgeCD == 0
 			) {
 				changeState(new DodgeRoll(), true);
+				GenericDodgeCD = 0.3f;
 			}
 			if (player.input.isHeld(Control.Up, player) &&
 				player.input.isPressed(Control.Jump, player)
@@ -593,9 +594,10 @@ public class Axl : Character {
 			return true;
 		}
 
-		if (player.input.isL2Held(player)&& player.input.isPressed(Control.Dash, player)
+		if (player.input.isL2Held(player)&& player.input.isPressed(Control.Dash, player) && GenericDodgeCD == 0
 		) {
 			changeState(new DodgeRoll(), true);;
+			GenericDodgeCD = 0.3f;
 			return true;
 		}
 
@@ -649,6 +651,7 @@ public class Axl : Character {
 				changeState(new DodgeRoll(), true);
 				return true;
 			} else if (dashPressed && player.input.checkDoubleTap(Control.Dash)) {
+				GenericDodgeCD = 0.3f;
 				changeState(new DodgeRoll(), true);
 				return true;
 			}

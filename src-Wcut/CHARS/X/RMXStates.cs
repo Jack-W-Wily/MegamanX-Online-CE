@@ -51,24 +51,39 @@ public class WarpDodge : CharState {
 	int phase = 0;
 	Point summonPos;
 	bool isNew;
-	public WarpDodge(Point summonPos) : base("warp_beam") {
+	public WarpDodge(Point summonPos) : base("warp_dodge") {
 		this.summonPos = summonPos;
 		this.isNew = isNew;
 		enterSound = "warpIn";
 		specialId = SpecialStateIds.AxlRoll;
 		airMove = true;
+		
 	}
 
 	public override void update() {
 		base.update();
+
+		character.isDashing = true;
+		int xDpadDir = player.input.getXDir(player);
+		
+		if (xDpadDir != 0) {
+			Point moveSpeed = new Point();
+			if (character.canMove()) { moveSpeed.x = character.getDashOrRunSpeed() * xDpadDir; }
+			if (character.canTurn()) { character.xDir = xDpadDir; }
+		
+				if (moveSpeed.x != 0) { character.move(moveSpeed); }
+			
+
+		}
+
 		if (phase == 0) {
-			character.incPos(new Point(0, -Global.spf * 450));
+			character.incPos(new Point(0, -Global.spf * 250));
 			if (character.pos.y < origYPos - warpHeight) {
 				character.changePos(summonPos.addxy(0, -warpHeight));
 				phase = 1;
 			}
 		} else if (phase == 1) {
-			character.incPos(new Point(0, Global.spf * 450));
+			character.incPos(new Point(0, Global.spf * 250));
 			if (character.pos.y >= summonPos.y) {		
 					character.changeState(new Idle(), true);	
 			}

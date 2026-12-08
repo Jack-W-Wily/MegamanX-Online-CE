@@ -216,6 +216,7 @@ public class FakeZero : Maverick {
 			new ClaudioTrippleBusterMaverick(),
 			new ClaudioChargedSlashMaverick(),
 			new FakeZeroGroundPunchState(),
+			new ClaudioTrppleSlashMaverick(),
 		];
 	}
 

@@ -88,12 +88,7 @@ public class Hurt : CharState {
 
 
 
-		
-		if ( stateTime > 5) {
-				character.invulnTime = 0.5f;
-            
-			character.changeToIdleOrFall();
-		}
+	
 
 		if (stateFrames >= flinchTime) {
 			if (player.input.isHeld(Control.Jump, player) || Options.main.CPUAlwaysTechOnTraining && Global.level.isTraining()) {

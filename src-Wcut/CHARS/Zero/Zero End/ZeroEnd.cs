@@ -585,7 +585,10 @@ public class ZeroEND : Zero {
 			changeState(new ZeroGrabStart(), forceChange: true);
 		}
 		if (player.input.isL2Held(player) && player.input.isPressed(Control.Dash, player)) {
+			if (GenericDodgeCD == 0) {
 			changeState(new WcutGenericDodgeF(), true);	
+			GenericDodgeCD = 0.3f;
+			}
 		}
 		if (grounded && player.superAmmo == player.superMaxAmmo &&
 		downPressedTimes >= 2 && player.input.isR2Held(player)) {

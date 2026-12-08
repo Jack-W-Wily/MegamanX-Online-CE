@@ -83,9 +83,9 @@ public class Velguarder : Maverick {
 	public override MaverickState[] strikerStates() {
 		return [
 			new VelGShootFireState(),
-			new VelGShootIceState(),
-			new VelGPounceStartState(),
 			new ArmoredARollEnterStateV(),
+			new VelGPounceStartState(),
+			new VelGShootIceState(),
 		];
 	}
 
@@ -467,17 +467,14 @@ public class ArmoredARollEnterStateV : MaverickState {
 
 	public override void onEnter(MaverickState oldState) {
 		base.onEnter(oldState);
-		maverick.vel.y = 0;
-		maverick.frameSpeed = 0;
+		
 	}
 
 	public override void update() {
 		base.update();
 		if (player == null) return;
 
-		maverick.stopCeiling();
-
-		if (maverick.isAnimOver() || stateTime > 2f) {
+		if (maverick.isAnimOver() || stateTime > 0.5f) {
 			maverick.changeState(new ArmoredARollStateV());
 		}
 	}

@@ -53,7 +53,7 @@ public class LightningWebProj : Projectile {
 		Player player, ushort netProjId, bool rpc = false
 	) : base(
 		weapon, pos, xDir, 250, 1, player, "lightningweb_proj", 
-		Global.miniFlinch, 0.75f, netProjId, player.ownedByLocalPlayer
+		Global.halfFlinch, 0.75f, netProjId, player.ownedByLocalPlayer
 	) {
 		maxTime = 0.25f;
 		projId = (int)ProjIds.LightningWebProj;
@@ -93,7 +93,7 @@ public class LightningWebProjWeb : Projectile {
 		Player player, ushort netProjId, bool rpc = false
 	) : base(
 		weapon, pos, xDir, 0, 0, player, "lightningweb_proj_web", 
-		Global.halfFlinch, 1f, netProjId, player.ownedByLocalPlayer
+		0, 1f, netProjId, player.ownedByLocalPlayer
 	) {
 		maxTime = 1f;
 		projId = (int)ProjIds.LightningWeb;
@@ -186,7 +186,7 @@ public class LightningWebProjWebCharged : Projectile {
 		int type, ushort netProjId, bool rpc = false
 	) : base(
 		weapon, pos, xDir, 0f, 1f, player, "lightningweb_proj_charged", 
-		Global.miniFlinch, 0.5f, netProjId, player.ownedByLocalPlayer
+		0, 0.5f, netProjId, player.ownedByLocalPlayer
 	) {
 		maxTime = type == 0 ? 1.5f : 1;
 		projId = (int)ProjIds.LightningWebCharged;
